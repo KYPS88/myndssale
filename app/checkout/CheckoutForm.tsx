@@ -39,7 +39,7 @@ export function CheckoutForm({ initialCoupon }: { initialCoupon: string }) {
   if (ready && lines.length === 0 && !placed.current) {
     return (
       <div className="container-x py-24 text-center">
-        <h1 className="text-2xl font-semibold">ไม่มีสินค้าในตะกร้า</h1>
+        <h1 className="page-title">ไม่มีสินค้าในตะกร้า</h1>
         <Link href="/products" className="btn-primary mt-6">เลือกซื้อสินค้า</Link>
       </div>
     );
@@ -82,7 +82,7 @@ export function CheckoutForm({ initialCoupon }: { initialCoupon: string }) {
   };
 
   const PayOption = ({ value, title, desc, disabled }: { value: typeof payment; title: string; desc: string; disabled?: boolean }) => (
-    <label className={`flex cursor-pointer gap-3 rounded-xl border p-4 ${payment === value ? "border-ink" : "border-line"} ${disabled ? "cursor-not-allowed opacity-50" : ""}`}>
+    <label className={`flex cursor-pointer gap-3 rounded-lg border p-4 ${payment === value ? "border-brand" : "border-line"} ${disabled ? "cursor-not-allowed opacity-50" : ""}`}>
       <input type="radio" name="payment" className="mt-1 accent-ink" checked={payment === value} disabled={disabled} onChange={() => setPayment(value)} />
       <span>
         <span className="block font-medium">{title}</span>
@@ -93,7 +93,7 @@ export function CheckoutForm({ initialCoupon }: { initialCoupon: string }) {
 
   return (
     <form onSubmit={submit} className="container-x py-10" noValidate>
-      <h1 className="text-3xl font-semibold">ชำระเงิน</h1>
+      <h1 className="page-title">ชำระเงิน</h1>
       <div className="mt-8 grid gap-10 lg:grid-cols-[1fr_380px]">
         <div className="space-y-8">
           <fieldset className="space-y-4">

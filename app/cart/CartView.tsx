@@ -18,7 +18,7 @@ export function CartView() {
   if (ready && lines.length === 0) {
     return (
       <div className="container-x py-24 text-center">
-        <h1 className="text-2xl font-semibold">ตะกร้าของคุณยังว่างอยู่</h1>
+        <h1 className="page-title">ตะกร้าของคุณยังว่างอยู่</h1>
         <Link href="/products" className="btn-primary mt-6">เลือกซื้อสินค้า</Link>
       </div>
     );
@@ -27,7 +27,7 @@ export function CartView() {
 
   return (
     <div className="container-x py-10">
-      <h1 className="text-3xl font-semibold">ตะกร้าสินค้า</h1>
+      <h1 className="page-title">ตะกร้าสินค้า</h1>
       <div className="mt-8 grid gap-10 lg:grid-cols-[1fr_360px]">
         <ul className="divide-y divide-line border-y border-line">
           {lines.map((l) => (

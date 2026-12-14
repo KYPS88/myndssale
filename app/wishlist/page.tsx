@@ -23,7 +23,7 @@ export default function WishlistPage() {
 
   return (
     <div className="container-x py-10">
-      <h1 className="text-3xl font-semibold">สินค้าที่ชอบ</h1>
+      <h1 className="page-title">สินค้าที่ชอบ</h1>
       <p className="mt-1 text-sm text-muted">บันทึกไว้ในเครื่องนี้ ไม่ต้องสมัครสมาชิก</p>
       {items && items.length === 0 && (
         <div className="py-16 text-center">
@@ -34,7 +34,7 @@ export default function WishlistPage() {
       <div className="mt-8 grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-4">
         {items?.map((p) => (
           <div key={p.slug}>
-            <Link href={`/products/${p.slug}`} className="block aspect-[4/5] overflow-hidden rounded-xl bg-soft">
+            <Link href={`/products/${p.slug}`} className="block aspect-[4/5] overflow-hidden rounded-lg bg-soft">
               <Img src={p.image} alt={p.name} className="h-full w-full object-cover" />
             </Link>
             <p className="mt-2 line-clamp-2 text-sm">{p.name}</p>

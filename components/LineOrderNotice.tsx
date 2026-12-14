@@ -7,7 +7,7 @@ export function LineOrderNotice() {
   return (
     <div className="container-x py-16">
       <div className="card mx-auto max-w-lg space-y-5 p-8 text-center">
-        <h1 className="text-2xl font-semibold">สั่งซื้อผ่าน LINE</h1>
+        <h1 className="page-title">สั่งซื้อผ่าน LINE</h1>
         <p className="text-muted">
           ตอนนี้ร้านรับคำสั่งซื้อทาง LINE {site.contact.lineId} — แจ้งชื่อสินค้า สี ไซซ์ และจำนวน แอดมินจะยืนยันยอดและค่าส่งให้ในแชท
         </p>

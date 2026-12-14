@@ -34,13 +34,13 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
       )}
       <div className="text-center">
         {isNew && <p className="text-4xl">✅</p>}
-        <h1 className="mt-2 text-2xl font-semibold">{isNew ? "ขอบคุณสำหรับคำสั่งซื้อ" : "สถานะคำสั่งซื้อ"}</h1>
+        <h1 className="mt-2 page-title">{isNew ? "ขอบคุณสำหรับคำสั่งซื้อ" : "สถานะคำสั่งซื้อ"}</h1>
         <p className="mt-1 text-muted">หมายเลขคำสั่งซื้อ <b className="text-ink">{o.order_no}</b></p>
         <p className="mt-1 text-xs text-muted">บันทึกลิงก์หน้านี้ไว้เพื่อติดตามสถานะ หรือค้นหาได้ที่ <Link href="/track" className="underline">ติดตามคำสั่งซื้อ</Link></p>
       </div>
 
       {o.status === "cancelled" || o.status === "refunded" ? (
-        <p className="mt-8 rounded-xl bg-soft p-4 text-center font-medium">{STATUS_LABEL[o.status]}</p>
+        <p className="mt-8 rounded-lg bg-soft p-4 text-center font-medium">{STATUS_LABEL[o.status]}</p>
       ) : (
         <ol className="mt-8 grid grid-cols-5 gap-1 text-center text-[11px] sm:text-xs">
           {STEPS.map((st, i) => (

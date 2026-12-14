@@ -13,7 +13,7 @@ export default function BlogPage() {
   const articles = listArticles();
   return (
     <div className="container-x py-12">
-      <h1 className="text-3xl font-semibold">บทความ</h1>
+      <h1 className="page-title">บทความ</h1>
       <p className="mt-1 text-muted">เคล็ดลับแต่งตัวรับอากาศร้อน การดูแลเสื้อผ้า และเรื่องราวจาก Mynds</p>
       {articles.length === 0 ? (
         <p className="mt-16 text-center text-muted">ยังไม่มีบทความ</p>
@@ -21,13 +21,13 @@ export default function BlogPage() {
         <div className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
           {articles.map((a) => (
             <Link key={a.id} href={`/blog/${a.slug}`} className="group block">
-              <div className="aspect-[16/10] overflow-hidden rounded-2xl bg-ice-light">
+              <div className="aspect-[16/10] overflow-hidden rounded-lg bg-ice-light">
                 {a.cover_image ? (
                   <Img src={a.cover_image} alt="" loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]" />
                 ) : (
                   <div className="grid h-full place-items-center">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src="/brand/logo.png" alt="" className="w-1/3 opacity-80" />
+                    <img src="/brand/wordmark.png" alt="" className="w-1/3 opacity-60" />
                   </div>
                 )}
               </div>

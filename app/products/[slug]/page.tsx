@@ -104,14 +104,15 @@ export default async function ProductPage({ params }: Params) {
           </details>
         </div>
         {p.size_chart_url && (
-          <Img src={p.size_chart_url} alt={`ตารางไซซ์ ${p.name}`} className="w-full rounded-2xl border border-line" loading="lazy" />
+          <Img src={p.size_chart_url} alt={`ตารางไซซ์ ${p.name}`} className="w-full rounded-lg border border-line" loading="lazy" />
         )}
       </section>
 
       {related.length > 0 && (
         <section className="mt-16">
-          <h2 className="mb-6 text-2xl font-semibold">สินค้าที่คุณอาจชอบ</h2>
-          <div className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-4">
+          <p className="eyebrow">You may also like</p>
+          <h2 className="mb-7 mt-3 text-2xl font-medium sm:text-[28px]">สินค้าที่คุณอาจชอบ</h2>
+          <div className="grid grid-cols-2 gap-x-3 gap-y-10 sm:gap-x-5 md:grid-cols-4">
             {related.map((r) => <ProductCard key={r.slug} p={r} />)}
           </div>
         </section>

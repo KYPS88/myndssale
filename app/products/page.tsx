@@ -42,18 +42,19 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
       <nav className="mb-2 text-xs text-muted" aria-label="breadcrumb">
         <Link href="/">หน้าแรก</Link> / <span>{heading(q)}</span>
       </nav>
-      <h1 className="text-3xl font-semibold">{heading(q)}</h1>
+      <p className="eyebrow mt-4">Designed for your everyday</p>
+      <h1 className="page-title mt-3">{heading(q)}</h1>
       <div className="mt-6 lg:grid lg:grid-cols-[240px_1fr] lg:gap-10">
         <Filters facets={res.facets} total={res.total} />
         <div>
           {res.items.length === 0 ? (
-            <div className="rounded-2xl bg-soft p-10 text-center">
+            <div className="rounded-lg bg-soft p-10 text-center">
               <p className="font-medium">ไม่พบสินค้าที่ตรงกับเงื่อนไข</p>
               <p className="mt-1 text-sm text-muted">ลองค้นหาด้วยคำอื่น หรือล้างตัวกรองบางรายการ</p>
               <Link href="/products" className="btn-outline mt-4">ดูสินค้าทั้งหมด</Link>
             </div>
           ) : (
-            <div className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3">
+            <div className="grid grid-cols-2 gap-x-3 gap-y-10 sm:gap-x-5 md:grid-cols-3">
               {res.items.map((p, i) => <ProductCard key={p.slug} p={p} priority={i < 6} />)}
             </div>
           )}
@@ -61,7 +62,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
             <nav className="mt-10 flex justify-center gap-1" aria-label="เปลี่ยนหน้า">
               {Array.from({ length: res.pages }, (_, i) => i + 1).map((n) => (
                 <Link key={n} href={pageHref(n)} aria-current={n === res.page ? "page" : undefined}
-                  className={`grid h-10 min-w-10 place-items-center rounded-full px-3 text-sm ${n === res.page ? "bg-ink text-white" : "hover:bg-soft"}`}>
+                  className={`grid h-10 min-w-10 place-items-center rounded-full px-3 text-sm ${n === res.page ? "bg-brand text-white" : "hover:bg-soft"}`}>
                   {n}
                 </Link>
               ))}
