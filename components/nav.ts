@@ -17,11 +17,21 @@ export const NAV = [
   { href: productsHref("category", ["เสื้อยืด"]), label: "เสื้อยืด" },
   { href: productsHref("category", ["เสื้อโปโล"]), label: "เสื้อโปโล" },
   { href: productsHref("category", LONG_SLEEVE_CATEGORIES, "เสื้อแขนยาว"), label: "แขนยาว" },
+  { href: `/products?${new URLSearchParams({ gender: "UNISEX", title: "สินค้าผู้ชาย" })}`, label: "ผู้ชาย" },
   { href: "/products?gender=WOMEN", label: "ผู้หญิง" },
   { href: "/products?gender=KIDS", label: "เด็ก" },
   { href: productsHref("collection", COLLAB_COLLECTIONS, "คอลแลบ"), label: "คอลแลบ" },
   { href: "/products?sort=popular", label: "ขายดี" },
   { href: "/products?sale=1", label: "Sale", accent: true },
+];
+
+// เมนูบนแถบหัวเว็บ (desktop) ตามดีไซน์หน้าแรก — ชีตไม่มีเพศ MEN จึงใช้สินค้า UNISEX เป็น "ผู้ชาย"
+export const NAV_MAIN = [
+  { href: "/products", label: "สินค้าทั้งหมด" },
+  { href: `/products?${new URLSearchParams({ gender: "UNISEX", title: "สินค้าผู้ชาย" })}`, label: "ผู้ชาย" },
+  { href: "/products?gender=WOMEN", label: "ผู้หญิง" },
+  { href: "/#innovation", label: "นวัตกรรมของเรา" },
+  { href: "/about", label: "เกี่ยวกับ Mynds" },
 ];
 
 // ไทล์หมวดหมู่หน้าแรก

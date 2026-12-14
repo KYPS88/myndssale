@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { site } from "@/lib/site";
@@ -35,7 +36,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         <link
           rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap"
+          href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap"
         />
       </head>
       <body className="min-h-screen font-sans">
@@ -43,6 +44,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <Header announcement={settings.announcement} webOrder={webOrder} />
           <main>{children}</main>
           <Footer />
+          <Link href="/faq" aria-label="ช่วยเหลือ / คำถามที่พบบ่อย" className="fixed bottom-4 right-4 z-30 grid h-9 w-9 place-items-center rounded-full border border-[#d3deea] bg-white text-base text-ink shadow-sm hover:text-brand">
+            ?
+          </Link>
           {webOrder && <CartDrawer freeShippingMin={Number(settings.free_shipping_min) || 0} />}
         </CartProvider>
         <Tracking />

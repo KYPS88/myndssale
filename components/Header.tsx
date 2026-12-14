@@ -4,9 +4,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useCart } from "./CartProvider";
-import { BagIcon, CloseIcon, HeartIcon, LineIcon, MenuIcon, SearchIcon } from "./icons";
+import { BagIcon, CloseIcon, LineIcon, MenuIcon, SearchIcon } from "./icons";
+import { Logo } from "./Logo";
 import { site } from "@/lib/site";
-import { NAV, NAV_BRAND } from "./nav";
+import { NAV, NAV_BRAND, NAV_MAIN } from "./nav";
 import { track } from "./analytics";
 import { Img } from "@/components/Img";
 
@@ -92,60 +93,55 @@ export function Header({ announcement, webOrder = true }: { announcement?: strin
   // เมนูมือถืออยู่นอก <header>: backdrop-blur ทำให้ element `fixed` ข้างในถูกจำกัดแค่ขนาดของ header
   return (
     <>
-    <header className="sticky top-0 z-40 border-b border-line bg-white/95 backdrop-blur">
-      {announcement && (
-        <div className="bg-ice px-4 py-1.5 text-center text-xs text-white">{announcement}</div>
-      )}
-      <div className="container-x flex h-16 items-center gap-4">
-        <button className="-ml-1 p-1 lg:hidden" onClick={() => setMenuOpen(true)} aria-label="เปิดเมนู">
-          <MenuIcon />
-        </button>
-        <Link href="/" className="shrink-0" aria-label="Mynds หน้าแรก">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/brand/logo.png" alt="Mynds มายด์" width={1200} height={466} className="h-10 w-auto sm:h-11" />
+    <header className="sticky top-0 z-40 border-b border-[#e3ebf3] bg-page/95 backdrop-blur">
+      <div className="bg-[#255a92] px-4 py-2.5 text-center text-[11px] font-medium text-white sm:text-[13px]">
+        <span className="uppercase">Innovation in every thread</span>
+        {announcement && (
+          <>
+            <span className="mx-3" aria-hidden>✦</span>
+            {announcement}
+          </>
+        )}
+      </div>
+      <div className="mx-auto grid h-[68px] w-full max-w-[1328px] grid-cols-[1fr_auto_1fr] items-center px-4 sm:px-6 lg:h-[88px] 2xl:px-0">
+        <div className="flex items-center gap-3">
+          <button className="-ml-1 p-1 lg:hidden" onClick={() => setMenuOpen(true)} aria-label="เปิดเมนู">
+            <MenuIcon />
+          </button>
+          <Link href="/" className="hidden shrink-0 lg:block" aria-label="Mynds หน้าแรก">
+            <Logo />
+          </Link>
+        </div>
+        <Link href="/" className="shrink-0 lg:hidden" aria-label="Mynds หน้าแรก">
+          <Logo />
         </Link>
-        <nav className="ml-6 hidden items-center gap-4 whitespace-nowrap text-sm lg:flex xl:gap-5" aria-label="เมนูหลัก">
-          {NAV.map((n) => (
-            <Link key={n.href} href={n.href} className={n.accent ? "font-semibold text-sale" : "hover:text-ice"}>
-              {n.label}
-            </Link>
-          ))}
-          <span className="h-4 w-px bg-line" aria-hidden />
-          {NAV_BRAND.map((n) => (
-            <Link key={n.href} href={n.href} className="text-ice-dark hover:text-ice">
+        <nav className="hidden items-center gap-8 whitespace-nowrap text-[15px] text-ink lg:flex" aria-label="เมนูหลัก">
+          {NAV_MAIN.map((n) => (
+            <Link key={n.href} href={n.href} className="hover:text-brand">
               {n.label}
             </Link>
           ))}
         </nav>
-        <div className="ml-auto hidden w-56 xl:block 2xl:w-72">
-          <SearchBox />
-        </div>
-        <div className="ml-auto flex items-center gap-1 xl:ml-2">
-          <button className="p-2 xl:hidden" onClick={() => setSearchOpen((v) => !v)} aria-label="ค้นหา">
-            <SearchIcon />
+        <div className="flex items-center justify-end gap-1 sm:gap-3">
+          <button className="p-2" onClick={() => setSearchOpen((v) => !v)} aria-label="ค้นหา" aria-expanded={searchOpen}>
+            <SearchIcon className="h-[21px] w-[21px]" />
           </button>
-          <Link href="/wishlist" className="p-2" aria-label="สินค้าที่ชอบ">
-            <HeartIcon />
-          </Link>
+          <span className="hidden h-5 w-px bg-[#d3deea] sm:block" aria-hidden />
           {webOrder ? (
-            <button className="relative p-2" onClick={() => setDrawerOpen(true)} aria-label={`ตะกร้าสินค้า ${count} ชิ้น`}>
-              <BagIcon />
-              {count > 0 && (
-                <span className="absolute -right-0.5 -top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-ice px-1 text-[11px] font-semibold text-white">
-                  {count}
-                </span>
-              )}
+            <button className="flex items-center gap-2 p-2" onClick={() => setDrawerOpen(true)} aria-label={`ตะกร้าสินค้า ${count} ชิ้น`}>
+              <BagIcon className="h-[21px] w-[21px]" />
+              <span className="grid h-5 min-w-5 place-items-center rounded-full bg-[#dfeaf7] px-1.5 text-xs text-brand">{count}</span>
             </button>
           ) : (
             <a href={site.contact.lineUrl} target="_blank" rel="noopener" data-line="header"
-              className="ml-1 inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#06c755] px-3 py-1.5 text-sm font-medium text-white hover:opacity-90">
-              <LineIcon className="h-4 w-4" /> <span className="hidden 2xl:inline">สั่งซื้อทาง</span><span className="lg:max-xl:sr-only">LINE</span>
+              className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#06c755] px-3 py-1.5 text-sm font-medium text-white hover:opacity-90">
+              <LineIcon className="h-4 w-4" /> <span className="hidden xl:inline">สั่งซื้อทาง</span><span className="max-sm:sr-only">LINE</span>
             </a>
           )}
         </div>
       </div>
       {searchOpen && (
-        <div className="container-x pb-3 xl:hidden">
+        <div className="mx-auto w-full max-w-xl px-4 pb-4">
           <SearchBox autoFocus onDone={() => setSearchOpen(false)} />
         </div>
       )}
@@ -155,8 +151,7 @@ export function Header({ announcement, webOrder = true }: { announcement?: strin
           <div className="absolute inset-0 bg-black/40" onClick={() => setMenuOpen(false)} />
           <div className="absolute inset-y-0 left-0 w-80 max-w-[85%] overflow-y-auto bg-white p-5">
             <div className="mb-6 flex items-center justify-between">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/brand/logo.png" alt="Mynds มายด์" width={1200} height={466} className="h-9 w-auto" />
+              <Logo />
               <button onClick={() => setMenuOpen(false)} aria-label="ปิดเมนู"><CloseIcon /></button>
             </div>
             <nav className="flex flex-col divide-y divide-line" aria-label="เมนูมือถือ">
@@ -168,6 +163,7 @@ export function Header({ announcement, webOrder = true }: { announcement?: strin
             </nav>
             <p className="mt-6 text-xs font-semibold uppercase tracking-widest text-muted">เกี่ยวกับ Mynds</p>
             <nav className="flex flex-col divide-y divide-line" aria-label="เมนูแบรนด์">
+              <Link href="/#innovation" onClick={() => setMenuOpen(false)} className="py-3">นวัตกรรมของเรา</Link>
               {NAV_BRAND.map((n) => (
                 <Link key={n.href} href={n.href} onClick={() => setMenuOpen(false)} className="py-3">
                   {n.label}
@@ -176,6 +172,7 @@ export function Header({ announcement, webOrder = true }: { announcement?: strin
             </nav>
             <p className="mt-6 text-xs font-semibold uppercase tracking-widest text-muted">ช่วยเหลือ</p>
             <nav className="flex flex-col divide-y divide-line" aria-label="เมนูช่วยเหลือ">
+              <Link href="/wishlist" onClick={() => setMenuOpen(false)} className="py-3">สินค้าที่ชอบ</Link>
               <Link href="/track" onClick={() => setMenuOpen(false)} className="py-3">ติดตามคำสั่งซื้อ</Link>
               <Link href="/faq" onClick={() => setMenuOpen(false)} className="py-3">คำถามที่พบบ่อย / ติดต่อเรา</Link>
             </nav>

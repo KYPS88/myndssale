@@ -1,115 +1,130 @@
 import Link from "next/link";
 import { getAllProducts, sellable, toCard } from "@/lib/products";
-import { site } from "@/lib/site";
-import { ProductCard } from "@/components/ProductCard";
-import { Img } from "@/components/Img";
-import { CATEGORY_TILES, COLLAB_COLLECTIONS, HERO_COLLECTION, productsHref } from "@/components/nav";
+import { benefitOf, HOME_GROUPS, pickForGroup } from "@/lib/home";
+import { HomeProducts, type HomeItem } from "@/components/HomeProducts";
+import { ArrowRightIcon, DropIcon, LeafIcon, SunIcon, WindIcon } from "@/components/icons";
+import { NAV_MAIN } from "@/components/nav";
 
-function Section({ title, href, children }: { title: string; href?: string; children: React.ReactNode }) {
-  return (
-    <section className="container-x mt-16">
-      <div className="mb-6 flex items-end justify-between">
-        <h2 className="text-2xl font-semibold">{title}</h2>
-        {href && <Link href={href} className="text-sm text-ice hover:underline">ดูทั้งหมด →</Link>}
-      </div>
-      {children}
-    </section>
-  );
+const FEATURES = [
+  { icon: WindIcon, title: "เย็นสบาย ระบายอากาศ", body: "สัมผัสความเบาในทุกการเคลื่อนไหว" },
+  { icon: DropIcon, title: "แห้งไว ไม่อับชื้น", body: "มั่นใจได้ตลอดวัน ไม่ว่าจะทำอะไร" },
+  { icon: SunIcon, title: "ปกป้องผิวจาก UV", body: "พร้อมออกไปใช้ชีวิตได้อย่างเต็มที่" },
+  { icon: LeafIcon, title: "ดีต่อคุณ ดีต่อโลก", body: "ใส่ใจทุกเส้นใย เพื่อโลกที่ยั่งยืน" },
+];
+
+function homeItems(): HomeItem[] {
+  const products = getAllProducts().filter((p) => sellable(p).length);
+  const topSold = Math.max(0, ...products.map((p) => p.sold_count));
+  return HOME_GROUPS.flatMap((g) => {
+    const candidates = products
+      .filter((p) => p.gender === g.gender)
+      .map((p) => ({ p, c: toCard(p) }))
+      .filter((x) => x.c.inStock)
+      .map(({ p, c }) => ({
+        featured: p.featured,
+        sold: p.sold_count,
+        benefit: benefitOf(p),
+        item: {
+          slug: c.slug,
+          name: c.name,
+          category: c.category,
+          group: g.key,
+          groupLabel: g.label,
+          description: p.short_description ?? "",
+          price: c.price,
+          compareAt: c.compareAt,
+          image: c.image,
+          colors: c.colors.map((x) => x.name),
+          benefit: benefitOf(p),
+          bestSeller: topSold > 0 && p.sold_count === topSold,
+        } satisfies HomeItem,
+      }));
+    return pickForGroup(candidates).map((x) => x.item);
+  });
 }
 
-
 export default function Home() {
-  const products = getAllProducts().filter((p) => sellable(p).length);
-  const cards = products.map(toCard).filter((c) => c.inStock);
-  const best = [...cards].sort((a, b) => b.featured - a.featured || b.sold - a.sold || b.colors.length - a.colors.length).slice(0, 8);
-  const sale = [...cards].sort((a, b) => b.discountPct - a.discountPct).slice(0, 4);
-  const collab = cards.filter((c) => COLLAB_COLLECTIONS.includes(c.collection ?? "")).slice(0, 4);
-  const tileImage = (href: string) => {
-    const q = new URLSearchParams(href.split("?")[1]);
-    const ok = (key: string, v: string | null) => !q.get(key) || q.get(key)!.split(",").includes(v ?? "");
-    const c = cards.find((x) => ok("category", x.category) && ok("gender", x.gender) && ok("collection", x.collection));
-    return c?.image ?? "/placeholder.svg";
-  };
+  const items = homeItems();
+  const groups = HOME_GROUPS.map((g) => ({ key: g.key, label: g.label, href: NAV_MAIN.find((n) => n.href.includes(`gender=${g.gender}`))?.href ?? "/products" }));
 
   return (
-    <>
-      {/* Hero — เปลี่ยนเป็นรูป HOME-HERO-01 / HOME-HERO-M-01 เมื่อได้ไฟล์จากทีมครีเอทีฟ */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-[#e9f3fa] via-white to-[#f3f8fb]">
-        <div className="container-x grid items-center gap-10 py-14 md:grid-cols-2 md:py-24">
-          <div className="space-y-6">
-            <p className="text-sm font-medium uppercase tracking-[0.3em] text-ice">{site.tagline}</p>
-            <h1 className="text-4xl font-bold leading-tight md:text-6xl">
-              เย็นตั้งแต่
-              <br />
-              ครั้งแรกที่สัมผัส
-            </h1>
-            <p className="max-w-md text-lg text-muted">{site.positioning} — ออกแบบมาเพื่ออากาศร้อนของเมืองไทยโดยเฉพาะ</p>
-            <div className="flex flex-wrap gap-3">
-              <Link href="/products" className="btn-primary px-7 py-3">ช้อปเลย</Link>
-              <Link href={productsHref("collection", [HERO_COLLECTION])} className="btn-outline px-7 py-3">คอลเลกชัน Ultracool</Link>
-            </div>
-          </div>
-          <div className="grid grid-cols-2 gap-3">
-            {best.slice(0, 4).map((c, i) => (
-              <Link key={c.slug} href={`/products/${c.slug}`} className={`overflow-hidden rounded-2xl bg-soft ${i % 2 ? "translate-y-6" : ""}`}>
-                <Img src={c.image} alt={c.name} className="aspect-[4/5] w-full object-cover" />
-              </Link>
-            ))}
-          </div>
+    <div className="-mb-20 bg-page pb-20">
+      {/* Hero — รูปชั่วคราวตัดจาก mockup; เปลี่ยนเป็นไฟล์จริง public/brand/hero.jpg เมื่อได้จากทีมครีเอทีฟ */}
+      <section className="relative mx-0 overflow-hidden bg-[#e4ecf4] sm:mx-5 lg:h-[583px]">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/brand/hero.jpg"
+          alt="นายแบบและนางแบบสวมเสื้อยืด Mynds"
+          width={926}
+          height={530}
+          className="aspect-[926/530] w-full object-cover lg:absolute lg:inset-y-0 lg:right-0 lg:aspect-auto lg:h-full lg:w-[54%] xl:w-[64%] lg:[mask-image:linear-gradient(to_right,transparent,black_30%)]"
+        />
+        <div className="relative px-6 py-10 sm:px-10 lg:flex lg:h-full lg:flex-col lg:justify-center lg:px-14 lg:py-0 xl:px-[120px]">
+          <p className="flex items-center gap-2.5 text-[11px] font-medium uppercase tracking-[0.25em] text-navy sm:text-xs">
+            <span className="h-1.5 w-1.5 rounded-full bg-brand" /> The next everyday wear
+          </p>
+          <h1 className="mt-6 text-[44px] font-medium leading-[1.02] tracking-[-0.035em] text-navy sm:text-6xl lg:mt-8 lg:text-[64px] xl:text-[78px]">
+            Better fabric.
+            <br />
+            Better living.
+          </h1>
+          <p className="mt-6 text-xl font-medium text-navy lg:mt-9 lg:text-[22px]">นวัตกรรมที่ใส่ได้ ในทุกวันของคุณ</p>
+          <p className="mt-4 max-w-[300px] text-[15px] leading-7 text-navy/80 sm:max-w-none">
+            สัมผัสประสบการณ์ใหม่ของเสื้อผ้า ที่ผสานเทคโนโลยี
+            <br className="hidden sm:block" />
+            และดีไซน์ เพื่อให้คุณใช้ชีวิตได้มากกว่าเดิม
+          </p>
+          <Link
+            href="/products"
+            className="mt-9 inline-flex h-[50px] w-fit items-center gap-12 bg-brand px-6 text-[15px] font-semibold text-white transition hover:bg-brand-dark"
+          >
+            ค้นพบคอลเลกชัน <ArrowRightIcon className="h-[18px] w-[18px]" />
+          </Link>
         </div>
+        <p className="absolute bottom-8 left-12 hidden items-center gap-3 text-xs tracking-[0.1em] text-navy lg:flex">
+          <span className="h-px w-8 bg-navy" />
+          <span className="h-px w-5 bg-navy" />
+          <span className="ml-1">SS / 2025 COLLECTION</span>
+        </p>
+        <p className="absolute bottom-8 right-6 hidden items-center gap-3 text-xs uppercase tracking-[0.2em] text-navy xl:flex">
+          <span className="h-1.5 w-1.5 rounded-full bg-[#b9d4ea]" /> Engineered for life
+        </p>
       </section>
 
-      <section className="container-x mt-12 grid gap-4 sm:grid-cols-3">
-        {site.sellingPoints.map((s) => (
-          <div key={s.title} className="rounded-2xl bg-soft p-5">
-            <h3 className="font-semibold">{s.title}</h3>
-            <p className="mt-1 text-sm text-muted">{s.body}</p>
-          </div>
-        ))}
-      </section>
-
-      <Section title="ช้อปตามหมวดหมู่">
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-          {CATEGORY_TILES.map((t) => (
-            <Link key={t.href} href={t.href} className="group relative overflow-hidden rounded-xl bg-soft">
-              <Img src={tileImage(t.href)} alt="" loading="lazy" className="aspect-square w-full object-cover transition group-hover:scale-105" />
-              <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 to-transparent p-3 text-sm font-semibold text-white">{t.label}</span>
-            </Link>
+      {/* จุดเด่น */}
+      <section id="innovation" className="mx-auto w-full max-w-[1376px] scroll-mt-28 px-4 sm:px-6">
+        <div className="grid grid-cols-2 gap-y-6 border-b border-[#d7e3ef] py-8 lg:grid-cols-4 lg:py-9">
+          {FEATURES.map((f, i) => (
+            <div key={f.title} className={`flex justify-center gap-3 px-2 sm:gap-4 ${i ? "lg:border-l lg:border-[#d7e3ef]" : ""} ${i % 2 ? "border-l border-[#d7e3ef] lg:border-l" : ""}`}>
+              <f.icon className="mt-0.5 h-7 w-7 shrink-0 text-brand" />
+              <div>
+                <h3 className="text-sm font-medium text-ink">{f.title}</h3>
+                <p className="mt-1.5 text-xs text-muted">{f.body}</p>
+              </div>
+            </div>
           ))}
         </div>
-      </Section>
+      </section>
 
-      <Section title="สินค้าขายดี" href="/products?sort=popular">
-        <div className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-4">
-          {best.map((p, i) => <ProductCard key={p.slug} p={p} priority={i < 4} />)}
-        </div>
-      </Section>
+      <HomeProducts items={items} groups={groups} />
 
-      {sale.length > 0 && sale[0].discountPct > 0 && (
-        <Section title="ราคาพิเศษ" href="/products?sale=1&sort=discount">
-          <div className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-4">
-            {sale.map((p) => <ProductCard key={p.slug} p={p} />)}
+      {/* แบรนด์ */}
+      <section className="mt-16 bg-[#e3edf8] px-6 py-12 sm:mx-5 sm:px-14">
+        <div className="grid items-center gap-6 lg:grid-cols-[1fr_1.2fr_auto] lg:gap-10">
+          <div>
+            <p className="text-xs uppercase tracking-[0.2em] text-navy">Less, but better.</p>
+            <h2 className="mt-3 text-2xl font-medium text-ink">มากกว่าเสื้อผ้า คือความใส่ใจ</h2>
           </div>
-        </Section>
-      )}
-
-      {collab.length > 0 && (
-        <Section title="Mynds × Collaboration" href={productsHref("collection", COLLAB_COLLECTIONS, "คอลแลบ")}>
-          <div className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-4">
-            {collab.map((p) => <ProductCard key={p.slug} p={p} />)}
-          </div>
-        </Section>
-      )}
-
-      <section className="container-x mt-16">
-        <div className="flex flex-col items-start gap-4 rounded-3xl bg-ink p-8 text-white md:flex-row md:items-center md:p-12">
-          <div className="flex-1">
-            <h2 className="text-2xl font-semibold">มีคำถามเรื่องไซซ์หรือสินค้า?</h2>
-            <p className="mt-1 text-white/70">ทักแอดมินทาง LINE {site.contact.lineId} ตอบไว {site.contact.hours}</p>
-          </div>
-          <a href={site.contact.lineUrl} data-line="home" target="_blank" rel="noopener" className="btn bg-[#06c755] px-7 py-3 text-white">แชทกับเรา</a>
+          <p className="text-sm leading-7 text-ink/80">
+            เราเชื่อว่าเสื้อผ้าที่ดีควรทำให้ทุกวันดีขึ้น ด้วยดีไซน์ที่เรียบง่าย
+            <br className="hidden xl:block" />
+            เทคโนโลยีที่ตอบโจทย์ และความรับผิดชอบต่อโลกในทุกขั้นตอน
+          </p>
+          <Link href="/about" className="group inline-flex items-center gap-5 text-sm text-ink lg:mr-6">
+            รู้จัก Mynds ให้มากขึ้น <ArrowRightIcon className="h-4 w-4 transition group-hover:translate-x-1" />
+          </Link>
         </div>
       </section>
-    </>
+    </div>
   );
 }
