@@ -27,9 +27,9 @@ export default async function ArticlePage({ params }: P) {
       <nav className="mb-4 text-xs text-muted" aria-label="breadcrumb">
         <Link href="/">หน้าแรก</Link> / <Link href="/blog">บทความ</Link>
       </nav>
-      <h1 className="text-3xl font-bold leading-tight md:text-4xl">{a.title}</h1>
+      <h1 className="page-title">{a.title}</h1>
       <p className="mt-2 text-sm text-muted">{thaiDate(a.published_at)}</p>
-      {a.cover_image && <Img src={a.cover_image} alt="" className="mt-8 w-full rounded-2xl" />}
+      {a.cover_image && <Img src={a.cover_image} alt="" className="mt-8 w-full rounded-lg" />}
       <RichText text={a.body} className="mt-8 text-[17px]" />
       <div className="mt-12 flex flex-wrap gap-3 border-t border-line pt-8">
         <Link href="/products" className="btn-primary">ช้อปสินค้า Mynds</Link>
@@ -37,7 +37,7 @@ export default async function ArticlePage({ params }: P) {
       </div>
       {more.length > 0 && (
         <section className="mt-14">
-          <h2 className="mb-4 text-xl font-semibold">บทความอื่น ๆ</h2>
+          <h2 className="mb-4 text-xl font-medium">บทความอื่น ๆ</h2>
           <ul className="space-y-3">
             {more.map((m) => (
               <li key={m.id}><Link href={`/blog/${m.slug}`} className="hover:text-ice">{m.title}</Link></li>

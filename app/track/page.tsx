@@ -18,7 +18,7 @@ export default async function TrackPage({ searchParams }: { searchParams: Promis
   const { error } = await searchParams;
   return (
     <div className="container-x max-w-md py-16">
-      <h1 className="text-2xl font-semibold">ติดตามคำสั่งซื้อ</h1>
+      <h1 className="page-title">ติดตามคำสั่งซื้อ</h1>
       <p className="mt-1 text-sm text-muted">กรอกหมายเลขคำสั่งซื้อและเบอร์โทรที่ใช้สั่งซื้อ</p>
       <form action={find} className="mt-6 space-y-4">
         <div><label className="label" htmlFor="orderNo">หมายเลขคำสั่งซื้อ</label><input id="orderNo" name="orderNo" className="input" placeholder="MY2610121234" required /></div>

@@ -99,7 +99,7 @@ export function Filters({ facets, total }: { facets: Facets; total: number }) {
             const on = values("size").includes(f.value);
             return (
               <button key={f.value} type="button" onClick={() => toggle("size", f.value)} aria-pressed={on}
-                className={`min-w-11 rounded-lg border px-2 py-1.5 text-sm ${on ? "border-ink bg-ink text-white" : "border-line hover:border-ink"}`}>
+                className={`min-w-11 rounded-lg border px-2 py-1.5 text-sm ${on ? "border-brand bg-brand text-white" : "border-line hover:border-ink"}`}>
                 {f.value}
               </button>
             );
@@ -112,7 +112,7 @@ export function Filters({ facets, total }: { facets: Facets; total: number }) {
             const on = values("color").includes(f.value);
             return (
               <button key={f.value} type="button" onClick={() => toggle("color", f.value)} aria-pressed={on} title={f.value}
-                className={`h-8 w-8 rounded-full border ${on ? "ring-2 ring-ink ring-offset-2" : "border-black/10"}`}
+                className={`h-8 w-8 rounded-full border ${on ? "ring-2 ring-brand ring-offset-2" : "border-black/10"}`}
                 style={{ background: swatchBackground(f.value) }}>
                 <span className="sr-only">{f.value}</span>
               </button>

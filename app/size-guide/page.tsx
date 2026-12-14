@@ -12,9 +12,9 @@ const ROWS = [
 export default function SizeGuide() {
   return (
     <div className="container-x max-w-3xl py-12">
-      <h1 className="text-3xl font-semibold">วิธีเลือกไซซ์</h1>
+      <h1 className="page-title">วิธีเลือกไซซ์</h1>
       <p className="mt-2 text-sm text-muted">วัดรอบอกเสื้อตัวที่ใส่สบายที่สุดของคุณ แล้วเทียบกับตาราง (หน่วยนิ้ว) — ขนาดอาจต่างกันในแต่ละรุ่น ±1 นิ้ว ดูตารางเฉพาะรุ่นได้ในหน้าสินค้า</p>
-      <table className="mt-6 w-full overflow-hidden rounded-xl border border-line text-center text-sm">
+      <table className="mt-6 w-full overflow-hidden rounded-lg border border-line text-center text-sm">
         <thead className="bg-soft"><tr><th className="p-3">ไซซ์</th><th className="p-3">รอบอก (นิ้ว)</th><th className="p-3">ความยาว (นิ้ว)</th></tr></thead>
         <tbody>
           {ROWS.map(([s, c, l]) => <tr key={s} className="border-t border-line"><td className="p-3 font-medium">{s}</td><td className="p-3">{c}</td><td className="p-3">{l}</td></tr>)}

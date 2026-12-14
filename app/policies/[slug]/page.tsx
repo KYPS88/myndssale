@@ -14,7 +14,7 @@ export default async function PolicyPage({ params }: P) {
   if (!p) notFound();
   return (
     <div className="container-x max-w-3xl py-12">
-      <h1 className="text-3xl font-semibold">{p.title}</h1>
+      <h1 className="page-title">{p.title}</h1>
       <div className="prose-policy mt-6" dangerouslySetInnerHTML={{ __html: p.html }} />
     </div>
   );

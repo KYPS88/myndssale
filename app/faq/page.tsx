@@ -18,7 +18,7 @@ export default function FaqPage() {
   ];
   return (
     <div className="container-x max-w-3xl py-12">
-      <h1 className="text-3xl font-semibold">คำถามที่พบบ่อย</h1>
+      <h1 className="page-title">คำถามที่พบบ่อย</h1>
       <div className="mt-8 divide-y divide-line border-y border-line">
         {faqs.map(([q, a]) => (
           <details key={q} className="group py-4">
@@ -27,7 +27,7 @@ export default function FaqPage() {
           </details>
         ))}
       </div>
-      <h2 id="contact" className="mt-14 text-2xl font-semibold">ติดต่อเรา</h2>
+      <h2 id="contact" className="mt-14 text-2xl font-medium">ติดต่อเรา</h2>
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
         <a href={site.contact.lineUrl} data-line="faq" target="_blank" rel="noopener" className="card flex items-center gap-3 p-5 hover:border-[#06c755]">
           <span className="grid h-11 w-11 place-items-center rounded-full bg-[#06c755] text-white"><LineIcon /></span>

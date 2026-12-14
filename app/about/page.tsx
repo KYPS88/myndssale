@@ -1,3 +1,4 @@
+import { Logo } from "@/components/Logo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { site } from "@/lib/site";
@@ -15,14 +16,13 @@ export default function AboutPage() {
   const story = getSettings().brand_story?.trim() || DEFAULT_STORY;
   return (
     <div className="container-x max-w-3xl py-14">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/brand/logo-tagline.png" alt="Mynds — Made for everyday" width={502} height={192} className="h-20 w-auto" />
+      <Logo size="lg" />
       <p className="mt-8 text-sm uppercase tracking-[0.3em] text-ice">{site.tagline}</p>
-      <h1 className="mt-2 text-4xl font-bold">ประวัติแบรนด์</h1>
+      <h1 className="mt-2 page-title">ประวัติแบรนด์</h1>
       <RichText text={story} className="mt-6 text-lg" />
       <div className="mt-10 grid gap-4 sm:grid-cols-3">
         {site.sellingPoints.map((s) => (
-          <div key={s.title} className="rounded-2xl bg-soft p-5"><h2 className="font-semibold">{s.title}</h2><p className="mt-1 text-sm text-muted">{s.body}</p></div>
+          <div key={s.title} className="rounded-lg bg-soft p-5"><h2 className="font-semibold">{s.title}</h2><p className="mt-1 text-sm text-muted">{s.body}</p></div>
         ))}
       </div>
       <div className="mt-10 flex flex-wrap gap-3">

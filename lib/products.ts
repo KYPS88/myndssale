@@ -1,5 +1,6 @@
 import { getDb } from "./db.ts";
 import { sizeRank } from "./catalog.ts";
+import { benefitOf, type BenefitKey } from "./home.ts";
 
 export type Variant = {
   id: number;
@@ -56,6 +57,9 @@ export type ProductCard = {
   colors: { name: string; image: string | null }[];
   sizes: string[];
   inStock: boolean;
+  /** คำอธิบายสั้นจากชีต และจุดเด่นที่ใช้ติดป้ายบนการ์ด */
+  description: string;
+  benefit: BenefitKey;
   featured: number;
   sold: number;
   createdAt: string;
@@ -133,6 +137,8 @@ export function toCard(p: Product): ProductCard {
     colors,
     sizes: [...new Set(vs.map((v) => v.size))].sort((a, b) => sizeRank(a) - sizeRank(b)),
     inStock: inStockVs.length > 0,
+    description: p.short_description ?? "",
+    benefit: benefitOf(p),
     featured: p.featured,
     sold: p.sold_count,
     createdAt: p.created_at,

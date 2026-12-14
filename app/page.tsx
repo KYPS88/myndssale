@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getAllProducts, sellable, toCard } from "@/lib/products";
-import { benefitOf, HOME_GROUPS, pickForGroup } from "@/lib/home";
+import { HOME_GROUPS, pickForGroup } from "@/lib/home";
 import { HomeProducts, type HomeItem } from "@/components/HomeProducts";
 import { ArrowRightIcon, DropIcon, LeafIcon, SunIcon, WindIcon } from "@/components/icons";
 import { NAV_MAIN } from "@/components/nav";
@@ -23,21 +23,8 @@ function homeItems(): HomeItem[] {
       .map(({ p, c }) => ({
         featured: p.featured,
         sold: p.sold_count,
-        benefit: benefitOf(p),
-        item: {
-          slug: c.slug,
-          name: c.name,
-          category: c.category,
-          group: g.key,
-          groupLabel: g.label,
-          description: p.short_description ?? "",
-          price: c.price,
-          compareAt: c.compareAt,
-          image: c.image,
-          colors: c.colors.map((x) => x.name),
-          benefit: benefitOf(p),
-          bestSeller: topSold > 0 && p.sold_count === topSold,
-        } satisfies HomeItem,
+        benefit: c.benefit,
+        item: { card: c, group: g.key, groupLabel: g.label, bestSeller: topSold > 0 && p.sold_count === topSold } satisfies HomeItem,
       }));
     return pickForGroup(candidates).map((x) => x.item);
   });

@@ -86,7 +86,7 @@ export function ProductDetail({ p, lineUrl, lineQr, webOrder = true }: { p: P; l
   return (
     <div className="grid gap-8 md:grid-cols-2 lg:gap-14">
       <div className="min-w-0 md:sticky md:top-24 md:self-start">
-        <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-soft">
+        <div className="relative aspect-[4/5] overflow-hidden bg-soft">
           <Img src={main} alt={`${p.name} สี ${color}`} className={`h-full w-full object-cover transition ${colorSoldOut ? SOLD_OUT_IMG : ""}`} />
           {colorSoldOut && <SoldOutOverlay large />}
           <WishlistButton slug={p.slug} className="absolute right-3 top-3" />
@@ -94,7 +94,7 @@ export function ProductDetail({ p, lineUrl, lineQr, webOrder = true }: { p: P; l
         {gallery.length > 1 && (
           <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
             {gallery.map((u, i) => (
-              <button key={u} onClick={() => setImgIndex(i)} className={`h-20 w-16 shrink-0 overflow-hidden rounded-lg border-2 ${i === imgIndex ? "border-ink" : "border-transparent"}`} aria-label={`รูปที่ ${i + 1}`}>
+              <button key={u} onClick={() => setImgIndex(i)} className={`h-20 w-16 shrink-0 overflow-hidden rounded-lg border-2 ${i === imgIndex ? "border-brand" : "border-transparent"}`} aria-label={`รูปที่ ${i + 1}`}>
                 <Img src={u} alt="" loading="lazy" className="h-full w-full object-cover" />
               </button>
             ))}
@@ -104,7 +104,7 @@ export function ProductDetail({ p, lineUrl, lineQr, webOrder = true }: { p: P; l
 
       <div className="min-w-0 space-y-6">
         <div>
-          <h1 className="text-2xl font-semibold leading-snug md:text-3xl">{p.name}</h1>
+          <h1 className="page-title">{p.name}</h1>
           <p className="mt-1 text-xs text-muted">SKU: {variant?.sku ?? p.sku}</p>
           <div className="mt-3 flex items-baseline gap-3">
             <span className={`text-2xl font-semibold ${display?.compare_at ? "text-sale" : ""}`}>฿{display?.price.toLocaleString("th-TH")}</span>
@@ -126,7 +126,7 @@ export function ProductDetail({ p, lineUrl, lineQr, webOrder = true }: { p: P; l
               const soldOut = p.variants.filter((v) => v.color === c).every((v) => v.stock <= 0);
               return (
                 <button key={c} type="button" title={c} aria-pressed={c === color} onClick={() => { setColor(c); setSize(null); setQty(1); }}
-                  className={`relative h-10 w-10 rounded-full border ${c === color ? "ring-2 ring-ink ring-offset-2" : "border-black/10"} ${soldOut ? "opacity-40" : ""}`}
+                  className={`relative h-10 w-10 rounded-full border ${c === color ? "ring-2 ring-brand ring-offset-2" : "border-black/10"} ${soldOut ? "opacity-40" : ""}`}
                   style={{ background: swatchBackground(c) }}>
                   <span className="sr-only">{c}{soldOut ? " (หมด)" : ""}</span>
                 </button>
@@ -146,7 +146,7 @@ export function ProductDetail({ p, lineUrl, lineQr, webOrder = true }: { p: P; l
               const disabled = !v || v.stock <= 0;
               return (
                 <button key={s} type="button" disabled={disabled} aria-pressed={s === size} onClick={() => { setSize(s); setQty(1); setError(""); }}
-                  className={`min-w-14 rounded-lg border px-3 py-2.5 text-sm ${s === size ? "border-ink bg-ink text-white" : "border-line hover:border-ink"} disabled:cursor-not-allowed disabled:bg-soft disabled:text-muted disabled:line-through`}>
+                  className={`min-w-14 rounded-lg border px-3 py-2.5 text-sm ${s === size ? "border-brand bg-brand text-white" : "border-line hover:border-ink"} disabled:cursor-not-allowed disabled:bg-soft disabled:text-muted disabled:line-through`}>
                   {s}
                 </button>
               );
@@ -182,7 +182,7 @@ export function ProductDetail({ p, lineUrl, lineQr, webOrder = true }: { p: P; l
           </p>
         )}
         {!webOrder && lineQr && (
-          <div className="hidden items-center gap-4 rounded-xl border border-line p-4 md:flex">
+          <div className="hidden items-center gap-4 rounded-lg border border-line p-4 md:flex">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={lineQr} alt="QR Code แอดไลน์ Mynds" width={112} height={112} className="h-28 w-28" />
             <p className="text-sm">
@@ -195,7 +195,7 @@ export function ProductDetail({ p, lineUrl, lineQr, webOrder = true }: { p: P; l
 
         {forColor.some((v) => v.stock <= 0) && <RestockForm variants={forColor.filter((v) => v.stock <= 0)} />}
 
-        <a href={lineUrl} data-line="product-chat" target="_blank" rel="noopener" className="block rounded-xl bg-soft p-4 text-sm">
+        <a href={lineUrl} data-line="product-chat" target="_blank" rel="noopener" className="block rounded-lg bg-soft p-4 text-sm">
           💬 สอบถามไซซ์หรือสั่งซื้อจำนวนมาก ทักแอดมินทาง <b className="text-[#06a648]">LINE</b>
         </a>
       </div>
@@ -212,9 +212,9 @@ function RestockForm({ variants }: { variants: V[] }) {
     const res = await fetch("/api/restock", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ variantId, contact }) });
     setState(res.ok ? "sent" : "error");
   };
-  if (state === "sent") return <p className="rounded-xl bg-ice-light p-4 text-sm text-ice-dark">บันทึกแล้ว เราจะแจ้งคุณเมื่อสินค้ากลับมา</p>;
+  if (state === "sent") return <p className="rounded-lg bg-ice-light p-4 text-sm text-ice-dark">บันทึกแล้ว เราจะแจ้งคุณเมื่อสินค้ากลับมา</p>;
   return (
-    <form onSubmit={submit} className="space-y-2 rounded-xl border border-line p-4">
+    <form onSubmit={submit} className="space-y-2 rounded-lg border border-line p-4">
       <p className="text-sm font-medium">แจ้งเตือนเมื่อสินค้ากลับมามีสต็อก</p>
       <div className="flex gap-2">
         <select className="input w-24" value={variantId} onChange={(e) => setVariantId(Number(e.target.value))} aria-label="ไซซ์">
