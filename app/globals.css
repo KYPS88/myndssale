@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "IBM Plex Sans Thai", "Noto Sans Thai", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "DM Sans", "IBM Plex Sans Thai", "Noto Sans Thai", ui-sans-serif, system-ui, sans-serif;
   --color-ink: #0e1a24;
   --color-muted: #5b6b78;
   --color-line: #e3e9ee;
@@ -10,6 +10,10 @@
   --color-ice-dark: #174b87;
   --color-ice-light: #e8f0fa;
   --color-sky: #64cdf5; /* สีฟ้าจาก tagline "Made for everyday" */
+  --color-brand: #2b5c94; /* น้ำเงินปุ่ม/แท็บตามดีไซน์หน้าแรก */
+  --color-brand-dark: #234d7c;
+  --color-navy: #1e2d4a;
+  --color-page: #f5f9fd;
   --color-sale: #c2410c;
 }
 
