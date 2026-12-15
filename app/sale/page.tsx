@@ -21,6 +21,7 @@ const SORT_OPTIONS: [string, string][] = [
   ["price_asc", "ราคาต่ำไปสูง"],
   ["price_desc", "ราคาสูงไปต่ำ"],
   ["newest", "ใหม่ล่าสุด"],
+  ["rating", "คะแนนรีวิวสูงสุด"],
 ];
 
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";

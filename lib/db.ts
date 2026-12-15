@@ -114,6 +114,20 @@ CREATE TABLE IF NOT EXISTS restock_requests (
   notified INTEGER NOT NULL DEFAULT 0,
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
+CREATE TABLE IF NOT EXISTS reviews (
+  id INTEGER PRIMARY KEY,
+  product_id INTEGER NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+  rating INTEGER NOT NULL CHECK (rating BETWEEN 1 AND 5),
+  name TEXT NOT NULL,
+  body TEXT NOT NULL,
+  size TEXT,
+  contact TEXT,
+  status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','approved','hidden')),
+  verified INTEGER NOT NULL DEFAULT 0,
+  source TEXT NOT NULL DEFAULT 'web',
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS reviews_product ON reviews(product_id, status);
 CREATE TABLE IF NOT EXISTS articles (
   id INTEGER PRIMARY KEY,
   slug TEXT NOT NULL UNIQUE,

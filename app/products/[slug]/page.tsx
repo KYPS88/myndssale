@@ -7,6 +7,7 @@ import { getSettings } from "@/lib/db";
 import { site } from "@/lib/site";
 import { ProductDetail } from "@/components/ProductDetail";
 import { ProductCard } from "@/components/ProductCard";
+import { Reviews } from "@/components/store/Reviews";
 import { Img } from "@/components/Img";
 
 type Params = { params: Promise<{ slug: string }>; searchParams?: Promise<Record<string, string | string[] | undefined>> };
@@ -56,6 +57,9 @@ export default async function ProductPage({ params, searchParams }: Params) {
       offerCount: vs.length,
       availability: vs.some((v) => v.stock > 0) ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
     },
+    ...(p.review_count > 0 && p.rating
+      ? { aggregateRating: { "@type": "AggregateRating", ratingValue: p.rating, reviewCount: p.review_count, bestRating: 5, worstRating: 1 } }
+      : {}),
   };
 
   const details: [string, string | null][] = [
@@ -73,7 +77,7 @@ export default async function ProductPage({ params, searchParams }: Params) {
         <Link href="/">หน้าแรก</Link> / <Link href={`/products?category=${encodeURIComponent(p.category)}`}>{p.category}</Link> / <span>{p.name}</span>
       </nav>
       <ProductDetail
-        p={{ slug: p.slug, sku: p.sku, name: p.name, images: p.images, sizes, variants: vs.map(({ id, sku, color, size, price, compare_at, stock, image }) => ({ id, sku, color, size, price, compare_at, stock, image })) }}
+        p={{ slug: p.slug, sku: p.sku, name: p.name, images: p.images, sizes, rating: p.rating, reviewCount: p.review_count, variants: vs.map(({ id, sku, color, size, price, compare_at, stock, image }) => ({ id, sku, color, size, price, compare_at, stock, image })) }}
         lineUrl={site.contact.lineUrl}
         lineQr={site.contact.lineQr}
         webOrder={getSettings().web_order_enabled === "1"}
@@ -109,6 +113,8 @@ export default async function ProductPage({ params, searchParams }: Params) {
           <Img src={p.size_chart_url} alt={`ตารางไซซ์ ${p.name}`} className="w-full rounded-lg border border-line" loading="lazy" />
         )}
       </section>
+
+      <Reviews productId={p.id} rating={p.rating} count={p.review_count} sizes={sizes} />
 
       {related.length > 0 && (
         <section className="mt-16">

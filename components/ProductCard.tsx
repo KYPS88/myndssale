@@ -3,11 +3,12 @@
 import { useState } from "react";
 import Link from "next/link";
 import type { ProductCard as Card } from "@/lib/products";
-
-const GENDER_LABEL: Record<string, string> = { UNISEX: "Unisex", WOMEN: "ผู้หญิง", KIDS: "เด็ก" };
 import { swatchBackground } from "@/lib/colors";
 import { Icon } from "@/components/store/Icon";
 import { CompareToggle } from "@/components/store/Compare";
+import { RatingLink } from "@/components/store/Stars";
+
+const GENDER_LABEL: Record<string, string> = { UNISEX: "Unisex", WOMEN: "ผู้หญิง", KIDS: "เด็ก" };
 
 const baht = (n: number) => `฿${n.toLocaleString("th-TH")}`;
 
@@ -71,7 +72,9 @@ export function ProductCard({ p, priority }: { p: Card; priority?: boolean }) {
       <b>
         <Price price={p.price} maxPrice={p.maxPrice} compareAt={p.compareAt} />
       </b>
-      <CompareToggle item={{ slug: p.slug, name: p.name, image: p.image }} />
+      <CompareToggle item={{ slug: p.slug, name: p.name, image: p.image }}>
+        <RatingLink slug={p.slug} name={p.name} rating={p.rating} count={p.reviewCount} />
+      </CompareToggle>
     </article>
   );
 }

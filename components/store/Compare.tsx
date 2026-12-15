@@ -60,12 +60,13 @@ export function useCompare() {
   };
 }
 
-export function CompareToggle({ item }: { item: CompareItem }) {
+export function CompareToggle({ item, children }: { item: CompareItem; children?: React.ReactNode }) {
   const c = useCompare();
   const marked = c.has(item.slug);
   const full = !marked && c.items.length >= COMPARE_MAX;
   return (
     <div className="model-actions">
+      {children}
       <button
         type="button"
         className="cmp-toggle"

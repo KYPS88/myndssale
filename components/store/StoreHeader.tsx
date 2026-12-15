@@ -28,6 +28,7 @@ function ShopMenu({ base }: { base: MenuBase }) {
             )}
             <Link href={base.newHref}>สินค้าใหม่ล่าสุด</Link>
             <Link href={base.popularHref}>สินค้าขายดี</Link>
+            {base.ratedHref && <Link href={base.ratedHref}>คะแนนรีวิวสูงสุด</Link>}
           </div>
           <div className="catalog-group">
             <h3>รู้จัก Mynds</h3>

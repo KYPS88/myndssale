@@ -9,6 +9,7 @@ import { Price } from "@/components/ProductCard";
 import { COMPARE_MAX } from "@/lib/compare";
 import { CompareClear, CompareRemove, CompareSync } from "@/components/store/CompareControls";
 import { Icon } from "@/components/store/Icon";
+import { RatingLink } from "@/components/store/Stars";
 
 export const metadata: Metadata = { title: "เปรียบเทียบสินค้า", robots: { index: false, follow: true } };
 
@@ -30,6 +31,7 @@ export default async function ComparePage({ searchParams }: { searchParams: Prom
         }],
         ["จุดเด่น", (p) => p.short_description ?? p.features ?? "—"],
         ["ราคา", (p) => { const c = cards.get(p.slug)!; return <Price price={c.price} maxPrice={c.maxPrice} compareAt={c.compareAt} />; }],
+        ["คะแนนและรีวิว", (p) => <RatingLink slug={p.slug} name={p.name} rating={p.rating} count={p.review_count} />],
         ["สถานะ", (p) => (cards.get(p.slug)!.inStock ? "มีสินค้า" : "สินค้าหมดชั่วคราว")],
       ],
     },

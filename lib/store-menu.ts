@@ -14,6 +14,8 @@ export type MenuBase = {
   saleHref: string;
   newHref: string;
   popularHref: string;
+  /** มีรีวิวที่อนุมัติแล้วอย่างน้อย 1 รายการ → แสดงลิงก์ "คะแนนรีวิวสูงสุด" */
+  ratedHref: string | null;
   categories: MenuLink[];
   collections: MenuLink[];
   budgets: MenuLink[];
@@ -67,6 +69,7 @@ export function getStoreMenu(): StoreMenu {
       saleHref: withGender("/sale", d.gender),
       newHref: withGender("/products", d.gender, { sort: "newest" }),
       popularHref: withGender("/products", d.gender, { sort: "popular" }),
+      ratedHref: mine.some((c) => c.reviewCount > 0) ? withGender("/products", d.gender, { sort: "rating" }) : null,
       categories: top(mine.map((c) => c.category), 6).map((c) => ({ label: c, href: withGender("/products", d.gender, { category: c }) })),
       collections: top(mine.map((c) => c.collection).filter((c): c is string => !!c), 5).map((c) => ({
         label: c,
