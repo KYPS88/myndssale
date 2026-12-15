@@ -278,7 +278,6 @@ header.mast{position:sticky;top:0;z-index:30;height:76px;padding:0 var(--edge);d
 .cmp-page summary{display:flex;justify-content:space-between;align-items:center;cursor:pointer;list-style:none}.cmp-page summary::-webkit-details-marker{display:none}
 .rv-stars{font:normal 1.05rem/1.25 Arial,sans-serif;display:inline-grid;position:relative;color:#d8dfe6;letter-spacing:0;white-space:nowrap}
 .rv-stars span:last-child{position:absolute;top:0;left:0;white-space:nowrap;color:var(--blue);overflow:hidden}
-.rv-link .rv-none{color:#6b7782;font-size:.86rem}
 .rv-big .rv-stars{font-size:1.5rem}
 
 /* ส่วนที่ตกหล่นจากรอบแรก: แถบหัวเว็บ, Sale dropdown, Social Media (index.css บรรทัด 275-276, 367-412) */

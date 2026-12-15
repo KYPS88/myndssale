@@ -126,10 +126,12 @@ export function QuickViewProvider({ children, webOrder, lineUrl }: { children: R
             {data.description && <p className="mt-2 line-clamp-3 text-sm text-[#405d78]">{data.description}</p>}
             <div className="deal-modal">
               <Price price={shown.price} compareAt={shown.compare_at && shown.compare_at > shown.price ? shown.compare_at : null} />
-              <Link href={`/products/${data.slug}#reviews`} className="rv-link" onClick={close}>
-                <Stars score={data.rating ?? 0} />
-                <span>({data.reviewCount})</span>
-              </Link>
+              {data.reviewCount ? (
+                <Link href={`/products/${data.slug}#reviews`} className="rv-link" onClick={close}>
+                  <Stars score={data.rating ?? 0} />
+                  <span>({data.reviewCount})</span>
+                </Link>
+              ) : null}
             </div>
             {pct > 0 && shown.compare_at && (
               <div className="sale-summary">

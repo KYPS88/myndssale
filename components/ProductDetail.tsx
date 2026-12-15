@@ -108,10 +108,12 @@ export function ProductDetail({ p, lineUrl, lineQr, webOrder = true, initialColo
         <div>
           <h1 className="page-title">{p.name}</h1>
           <p className="mt-1 text-xs text-muted">SKU: {variant?.sku ?? p.sku}</p>
-          <a href="#reviews" className="rv-link mt-1">
-            <Stars score={p.rating ?? 0} />
-            <span className="text-sm">{p.reviewCount ? `${p.rating?.toFixed(1)} · ${p.reviewCount} รีวิว` : "ยังไม่มีรีวิว · เขียนรีวิว"}</span>
-          </a>
+          {p.reviewCount ? (
+            <a href="#reviews" className="rv-link mt-1">
+              <Stars score={p.rating ?? 0} />
+              <span className="text-sm">{`${p.rating?.toFixed(1)} · ${p.reviewCount} รีวิว`}</span>
+            </a>
+          ) : null}
           <div className="mt-3 flex items-baseline gap-3">
             <span className={`text-2xl font-semibold ${display?.compare_at ? "text-sale" : ""}`}>฿{display?.price.toLocaleString("th-TH")}</span>
             {display?.compare_at ? (

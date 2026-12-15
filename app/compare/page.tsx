@@ -31,7 +31,7 @@ export default async function ComparePage({ searchParams }: { searchParams: Prom
         }],
         ["จุดเด่น", (p) => p.short_description ?? p.features ?? "—"],
         ["ราคา", (p) => { const c = cards.get(p.slug)!; return <Price price={c.price} maxPrice={c.maxPrice} compareAt={c.compareAt} />; }],
-        ["คะแนนและรีวิว", (p) => <RatingLink slug={p.slug} name={p.name} rating={p.rating} count={p.review_count} />],
+        ["คะแนนและรีวิว", (p) => (p.review_count ? <RatingLink slug={p.slug} name={p.name} rating={p.rating} count={p.review_count} /> : "ยังไม่มีรีวิว")],
         ["สถานะ", (p) => (cards.get(p.slug)!.inStock ? "มีสินค้า" : "สินค้าหมดชั่วคราว")],
       ],
     },

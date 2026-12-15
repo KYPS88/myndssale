@@ -10,13 +10,13 @@ export function Stars({ score }: { score: number }) {
   );
 }
 
-/** ลิงก์คะแนนใต้การ์ดสินค้า → ส่วนรีวิวในหน้าสินค้า */
+/** ลิงก์คะแนนใต้การ์ดสินค้า → ส่วนรีวิวในหน้าสินค้า (ไม่แสดงเลยถ้ายังไม่มีรีวิว) */
 export function RatingLink({ slug, name, rating, count }: { slug: string; name: string; rating: number | null; count: number }) {
-  const label = count ? `${name} ได้ ${rating?.toFixed(1)} จาก 5 ดาว (${count} รีวิว)` : `ยังไม่มีรีวิว ${name}`;
+  if (!count) return null;
   return (
-    <Link className="rv-link" href={`/products/${slug}#reviews`} aria-label={label} title={count ? "อ่านรีวิว" : "เขียนรีวิวแรก"}>
+    <Link className="rv-link" href={`/products/${slug}#reviews`} aria-label={`${name} ได้ ${rating?.toFixed(1)} จาก 5 ดาว (${count} รีวิว)`} title="อ่านรีวิว">
       <Stars score={rating ?? 0} />
-      <span className={count ? undefined : "rv-none"}>{count ? `${rating?.toFixed(1)} (${count})` : "(0)"}</span>
+      <span>{`${rating?.toFixed(1)} (${count})`}</span>
     </Link>
   );
 }
