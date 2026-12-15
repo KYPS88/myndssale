@@ -23,6 +23,12 @@ export const site = {
     lineQr: "/brand/line-qr.png",
     hours: "ทุกวัน 09:00–18:00 น.",
   },
+  social: [
+    { name: "Facebook", href: "https://www.facebook.com/mynds.brand/" },
+    { name: "Instagram", href: "https://www.instagram.com/mynds.brand/" },
+    { name: "LINE", href: "https://lin.ee/5tuCkXQF" },
+    { name: "TikTok", href: "https://www.tiktok.com/@mynds.brand" },
+  ],
   currency: "THB",
   locale: "th-TH",
   url: (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, ""),

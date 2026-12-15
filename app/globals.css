@@ -1,29 +1,29 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "DM Sans", "IBM Plex Sans Thai", "Noto Sans Thai", ui-sans-serif, system-ui, sans-serif;
-  --color-ink: #172238;
+  --font-sans: "DM Sans", "Noto Sans Thai", "IBM Plex Sans Thai", ui-sans-serif, system-ui, sans-serif;
+  --color-ink: #111a22;
   --color-muted: #5d6b80;
-  --color-line: #dbe5f0;
-  --color-soft: #e9f0f8; /* พื้นฟ้าอ่อนแบบการ์ดหน้าแรก */
-  --color-ice: #2b5c94; /* น้ำเงินหลักของธีม (ปุ่ม/ลิงก์) */
-  --color-ice-dark: #234d7c;
+  --color-line: #dde2e6;
+  --color-soft: #f1f4f7; /* พื้นฟ้าอ่อนแบบการ์ดหน้าแรก */
+  --color-ice: #205e9b; /* น้ำเงินหลักของธีม (ปุ่ม/ลิงก์) */
+  --color-ice-dark: #164f80;
   --color-ice-light: #e6eef7;
   --color-sky: #64cdf5; /* สีฟ้าจาก tagline "Made for everyday" */
-  --color-brand: #2b5c94; /* น้ำเงินปุ่ม/แท็บตามดีไซน์หน้าแรก */
-  --color-brand-dark: #234d7c;
+  --color-brand: #205e9b; /* น้ำเงินปุ่ม/แท็บตามดีไซน์หน้าแรก */
+  --color-brand-dark: #164f80;
   --color-navy: #1e2d4a;
   --color-page: #f5f9fd;
   --color-sale: #c2410c;
 }
 
 html { -webkit-text-size-adjust: 100%; }
-body { @apply bg-page text-ink antialiased; }
+body { @apply bg-white text-ink antialiased; }
 a { @apply transition-colors; }
 
 @utility container-x { @apply mx-auto w-full max-w-[1328px] px-4 sm:px-6 2xl:px-0; }
 input[type="checkbox"], input[type="radio"] { accent-color: var(--color-brand); }
-@utility btn { @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50; }
+@utility btn { @apply inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50; }
 @utility btn-primary { @apply btn bg-brand text-white hover:bg-brand-dark; }
 @utility btn-outline { @apply btn border border-[#cdd9e6] bg-white hover:border-brand hover:text-brand; }
 @utility btn-ice { @apply btn bg-ice text-white hover:bg-ice-dark; }

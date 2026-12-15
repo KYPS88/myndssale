@@ -1,6 +1,5 @@
 import { getDb } from "./db.ts";
 import { sizeRank } from "./catalog.ts";
-import { benefitOf, type BenefitKey } from "./home.ts";
 
 export type Variant = {
   id: number;
@@ -22,6 +21,7 @@ export type Product = {
   category: string;
   gender: string;
   collection: string | null;
+  technology: string | null;
   short_description: string | null;
   description: string | null;
   material: string | null;
@@ -57,9 +57,9 @@ export type ProductCard = {
   colors: { name: string; image: string | null }[];
   sizes: string[];
   inStock: boolean;
-  /** คำอธิบายสั้นจากชีต และจุดเด่นที่ใช้ติดป้ายบนการ์ด */
+  /** คำอธิบายสั้นจากชีต และนวัตกรรมเนื้อผ้า (หมวดหมู่ย่อย) */
   description: string;
-  benefit: BenefitKey;
+  technology: string | null;
   featured: number;
   sold: number;
   createdAt: string;
@@ -138,7 +138,7 @@ export function toCard(p: Product): ProductCard {
     sizes: [...new Set(vs.map((v) => v.size))].sort((a, b) => sizeRank(a) - sizeRank(b)),
     inStock: inStockVs.length > 0,
     description: p.short_description ?? "",
-    benefit: benefitOf(p),
+    technology: p.technology,
     featured: p.featured,
     sold: p.sold_count,
     createdAt: p.created_at,
@@ -163,12 +163,16 @@ export type ListQuery = {
   category?: string[];
   gender?: string[];
   collection?: string[];
+  /** นวัตกรรมเนื้อผ้า เช่น UltraCool */
+  tech?: string[];
   color?: string[];
   size?: string[];
   minPrice?: number;
   maxPrice?: number;
   inStock?: boolean;
   sale?: boolean;
+  /** หน้า Sale: แสดงเฉพาะรุ่นที่ลดไม่เกิน n% */
+  maxDiscount?: number;
   sort?: SortKey;
   page?: number;
   perPage?: number;
@@ -182,7 +186,7 @@ export function matchesQuery(p: Product, q: string): boolean {
   const terms = normalizeText(q).split(" ").filter(Boolean);
   if (!terms.length) return true;
   const hay = normalizeText(
-    [p.name, p.name_en, p.sku, p.category, p.collection, p.gender, ...p.variants.map((v) => `${v.sku} ${v.color}`)]
+    [p.name, p.name_en, p.sku, p.category, p.collection, p.technology, p.gender, ...p.variants.map((v) => `${v.sku} ${v.color}`)]
       .filter(Boolean)
       .join(" "),
   );
@@ -199,6 +203,7 @@ export function listProducts(query: ListQuery) {
     if (has(query.category) && !query.category!.includes(p.category)) return false;
     if (has(query.gender) && !query.gender!.includes(p.gender)) return false;
     if (has(query.collection) && !query.collection!.includes(p.collection ?? "")) return false;
+    if (has(query.tech) && !query.tech!.includes(p.technology ?? "")) return false;
     const vs = sellable(p).filter(
       (v) =>
         (!has(query.color) || query.color!.includes(v.color)) &&
@@ -211,7 +216,8 @@ export function listProducts(query: ListQuery) {
     return vs.length > 0;
   });
 
-  const cards = items.map(toCard);
+  let cards = items.map(toCard);
+  if (query.maxDiscount != null) cards = cards.filter((c) => c.discountPct > 0 && c.discountPct <= query.maxDiscount!);
   const sort = query.sort ?? "recommended";
   const cmp: Record<SortKey, (a: ProductCard, b: ProductCard) => number> = {
     recommended: (a, b) => b.featured - a.featured || Number(b.inStock) - Number(a.inStock) || b.sold - a.sold || a.id - b.id,

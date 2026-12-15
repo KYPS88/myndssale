@@ -9,7 +9,7 @@ import { ProductDetail } from "@/components/ProductDetail";
 import { ProductCard } from "@/components/ProductCard";
 import { Img } from "@/components/Img";
 
-type Params = { params: Promise<{ slug: string }> };
+type Params = { params: Promise<{ slug: string }>; searchParams?: Promise<Record<string, string | string[] | undefined>> };
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const p = getProductBySlug((await params).slug);
@@ -29,7 +29,8 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   };
 }
 
-export default async function ProductPage({ params }: Params) {
+export default async function ProductPage({ params, searchParams }: Params) {
+  const colorParam = (await searchParams)?.color;
   const p = getProductBySlug((await params).slug);
   if (!p) notFound();
   const vs = sellable(p);
@@ -76,6 +77,7 @@ export default async function ProductPage({ params }: Params) {
         lineUrl={site.contact.lineUrl}
         lineQr={site.contact.lineQr}
         webOrder={getSettings().web_order_enabled === "1"}
+        initialColor={typeof colorParam === "string" ? colorParam : undefined}
       />
 
       <section className="mt-12 grid gap-8 md:grid-cols-2 lg:gap-14">
@@ -110,9 +112,8 @@ export default async function ProductPage({ params }: Params) {
 
       {related.length > 0 && (
         <section className="mt-16">
-          <p className="eyebrow">You may also like</p>
-          <h2 className="mb-7 mt-3 text-2xl font-medium sm:text-[28px]">สินค้าที่คุณอาจชอบ</h2>
-          <div className="grid grid-cols-2 gap-x-3 gap-y-10 sm:gap-x-5 md:grid-cols-4">
+          <div className="sectionTitle"><h2>สินค้าที่คุณอาจชอบ</h2></div>
+          <div className="grid4 items">
             {related.map((r) => <ProductCard key={r.slug} p={r} />)}
           </div>
         </section>

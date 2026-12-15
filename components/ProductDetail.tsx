@@ -16,14 +16,15 @@ type P = { slug: string; sku: string; name: string; images: string[]; variants: 
 
 const LOW_STOCK = 5;
 
-export function ProductDetail({ p, lineUrl, lineQr, webOrder = true }: { p: P; lineUrl: string; lineQr?: string; webOrder?: boolean }) {
+export function ProductDetail({ p, lineUrl, lineQr, webOrder = true, initialColor }: { p: P; lineUrl: string; lineQr?: string; webOrder?: boolean; initialColor?: string }) {
   const { add } = useCart();
   const colors = useMemo(() => [...new Set(p.variants.map((v) => v.color))], [p.variants]);
   const defaultColor = useMemo(() => {
+    if (initialColor && colors.includes(initialColor)) return initialColor;
     const stock = new Map<string, number>();
     for (const v of p.variants) stock.set(v.color, (stock.get(v.color) ?? 0) + v.stock);
     return [...stock.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? colors[0];
-  }, [p.variants, colors]);
+  }, [p.variants, colors, initialColor]);
   const [color, setColor] = useState(defaultColor);
   const [size, setSize] = useState<string | null>(null);
   const [qty, setQty] = useState(1);
