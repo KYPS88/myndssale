@@ -35,7 +35,11 @@ export default async function SalePage({ searchParams }: { searchParams: Promise
   const limit = limits.includes(upto) ? upto : limits[0] ?? 0;
   const sortRaw = one(sp.sort);
   const sort = (SORT_OPTIONS.some(([k]) => k === sortRaw) && sortRaw ? sortRaw : "discount") as SortKey;
-  const res = listProducts({ sale: true, gender: genders, maxDiscount: limit || undefined, sort, perPage: 500 });
+  const inTier = listProducts({ sale: true, gender: genders, maxDiscount: limit || undefined, sort, perPage: 500 }).items;
+  const types = [...new Set(inTier.map((c) => c.category))];
+  const type = types.includes(one(sp.category)) ? one(sp.category) : "";
+  const res = { items: type ? inTier.filter((c) => c.category === type) : inTier };
+  const total = res.items.length;
   const href = (g: string) => {
     const u = new URLSearchParams();
     if (g) u.set("gender", g);
@@ -70,15 +74,18 @@ export default async function SalePage({ searchParams }: { searchParams: Promise
       <div className="bar sale-bar">
         <GenderTags current={gender} href={href} />
         <span className="sale-count" role="status">
-          {res.total} รายการ
+          {total} รายการ
         </span>
         <div className="sale-tools">
           <Suspense fallback={null}>
+            {types.length > 1 && (
+              <UrlSelect name="category" label="ประเภทสินค้า" value={type} options={[["", "ทุกประเภท"], ...types.map((t): [string, string] => [t, t])]} />
+            )}
             <UrlSelect name="sort" label="เรียงสินค้าลดราคา" value={sort === "discount" ? "" : sort} options={SORT_OPTIONS} />
           </Suspense>
         </div>
       </div>
-      {res.total > 0 ? (
+      {total > 0 ? (
         <div className="grid4 items">
           {res.items.map((p) => <ProductCard key={p.slug} p={p} />)}
         </div>

@@ -29,7 +29,7 @@ const ICONS: Record<string, React.ReactNode> = {
       <circle cx="17.1" cy="6.95" r="1.08" fill="white" />
     </svg>
   ),
-  LINE: <span style={{ color: "#06c755", display: "flex" }}><LineMark size={22} /></span>,
+  LINE: <LineMark size={28} />,
   TikTok: (
     <svg viewBox="0 0 24 24" aria-hidden="true">
       <rect width="24" height="24" rx="6" fill="#101114" />
@@ -77,7 +77,7 @@ export function FooterSocial() {
       </button>
       <nav className="social-links" id="footer-networks" aria-label="ช่องทางโซเชียลของ Mynds" hidden={!open}>
         {site.social.map(({ name, href }) => (
-          <a key={name} href={href} target="_blank" rel="noopener noreferrer" data-line={name === "LINE" ? "footer" : undefined} onClick={() => setOpen(false)}>
+          <a key={name} className={`social-${name.toLowerCase()}`} href={href} target="_blank" rel="noopener noreferrer" data-line={name === "LINE" ? "footer" : undefined} onClick={() => setOpen(false)}>
             {ICONS[name]}
             {name}
           </a>
