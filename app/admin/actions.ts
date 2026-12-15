@@ -10,6 +10,7 @@ import { jstSourceFromEnv, syncStock } from "@/lib/stock-sync";
 import { parseStockRows, readRows } from "@/lib/stock-file";
 import { jstCall, jstConfigFromEnv } from "@/lib/jst";
 import { deleteArticle as removeArticle, saveArticle as storeArticle } from "@/lib/articles";
+import { createReview, deleteReview, setReviewStatus, type ReviewStatus } from "@/lib/reviews";
 
 async function guard() {
   if (!(await isAdmin())) redirect("/admin/login");
@@ -281,4 +282,51 @@ export async function cancelStockFile() {
   setSetting(PENDING_KEY, "");
   revalidatePath("/admin/stock-sync");
   redirect("/admin/stock-sync?cancelled=1#upload");
+}
+
+// ---------- รีวิว ----------
+function reviewsBack(formData: FormData, qs = ""): never {
+  const tab = String(formData.get("tab") ?? "");
+  revalidatePath("/", "layout");
+  redirect(`/admin/reviews?${new URLSearchParams({ status: tab, ...Object.fromEntries(new URLSearchParams(qs)) })}`);
+}
+
+export async function moderateReview(formData: FormData) {
+  await guard();
+  const status = String(formData.get("status")) as ReviewStatus;
+  const v = formData.get("verified");
+  setReviewStatus(Number(formData.get("id")), status, v === null ? undefined : v === "1");
+  reviewsBack(formData);
+}
+
+export async function removeReview(formData: FormData) {
+  await guard();
+  deleteReview(Number(formData.get("id")));
+  reviewsBack(formData);
+}
+
+/** แอดมินบันทึกรีวิวที่ลูกค้าส่งมาทางช่องทางอื่น (LINE / Facebook / Shopee ฯลฯ) — แสดงทันที */
+export async function addReview(formData: FormData) {
+  await guard();
+  const date = String(formData.get("date") ?? "");
+  try {
+    createReview(
+      {
+        productId: Number(formData.get("product_id")),
+        rating: Number(formData.get("rating")),
+        name: String(formData.get("name") ?? ""),
+        body: String(formData.get("body") ?? ""),
+        size: String(formData.get("size") ?? ""),
+      },
+      {
+        status: "approved",
+        verified: formData.get("verified") === "1",
+        source: String(formData.get("source") ?? "admin"),
+        createdAt: /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : undefined,
+      },
+    );
+  } catch (e) {
+    reviewsBack(formData, "error=" + encodeURIComponent(e instanceof Error ? e.message : "บันทึกไม่สำเร็จ"));
+  }
+  reviewsBack(formData, "saved=1");
 }

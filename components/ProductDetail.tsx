@@ -10,20 +10,22 @@ import { track } from "./analytics";
 import { SOLD_OUT_IMG, SoldOutOverlay } from "./SoldOut";
 import { Img } from "@/components/Img";
 import { sendEvent } from "./SiteTracker";
+import { Stars } from "@/components/store/Stars";
 
 type V = { id: number; sku: string; color: string; size: string; price: number; compare_at: number | null; stock: number; image: string | null };
-type P = { slug: string; sku: string; name: string; images: string[]; variants: V[]; sizes: string[] };
+type P = { slug: string; sku: string; name: string; images: string[]; variants: V[]; sizes: string[]; rating?: number | null; reviewCount?: number };
 
 const LOW_STOCK = 5;
 
-export function ProductDetail({ p, lineUrl, lineQr, webOrder = true }: { p: P; lineUrl: string; lineQr?: string; webOrder?: boolean }) {
+export function ProductDetail({ p, lineUrl, lineQr, webOrder = true, initialColor }: { p: P; lineUrl: string; lineQr?: string; webOrder?: boolean; initialColor?: string }) {
   const { add } = useCart();
   const colors = useMemo(() => [...new Set(p.variants.map((v) => v.color))], [p.variants]);
   const defaultColor = useMemo(() => {
+    if (initialColor && colors.includes(initialColor)) return initialColor;
     const stock = new Map<string, number>();
     for (const v of p.variants) stock.set(v.color, (stock.get(v.color) ?? 0) + v.stock);
     return [...stock.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? colors[0];
-  }, [p.variants, colors]);
+  }, [p.variants, colors, initialColor]);
   const [color, setColor] = useState(defaultColor);
   const [size, setSize] = useState<string | null>(null);
   const [qty, setQty] = useState(1);
@@ -106,6 +108,10 @@ export function ProductDetail({ p, lineUrl, lineQr, webOrder = true }: { p: P; l
         <div>
           <h1 className="page-title">{p.name}</h1>
           <p className="mt-1 text-xs text-muted">SKU: {variant?.sku ?? p.sku}</p>
+          <a href="#reviews" className="rv-link mt-1">
+            <Stars score={p.rating ?? 0} />
+            <span className="text-sm">{p.reviewCount ? `${p.rating?.toFixed(1)} · ${p.reviewCount} รีวิว` : "ยังไม่มีรีวิว · เขียนรีวิว"}</span>
+          </a>
           <div className="mt-3 flex items-baseline gap-3">
             <span className={`text-2xl font-semibold ${display?.compare_at ? "text-sale" : ""}`}>฿{display?.price.toLocaleString("th-TH")}</span>
             {display?.compare_at ? (

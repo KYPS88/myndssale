@@ -14,6 +14,7 @@ CREATE TABLE IF NOT EXISTS products (
   category TEXT NOT NULL,
   gender TEXT NOT NULL DEFAULT 'UNISEX',
   collection TEXT,
+  technology TEXT,
   short_description TEXT,
   description TEXT,
   material TEXT,
@@ -113,6 +114,20 @@ CREATE TABLE IF NOT EXISTS restock_requests (
   notified INTEGER NOT NULL DEFAULT 0,
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
+CREATE TABLE IF NOT EXISTS reviews (
+  id INTEGER PRIMARY KEY,
+  product_id INTEGER NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+  rating INTEGER NOT NULL CHECK (rating BETWEEN 1 AND 5),
+  name TEXT NOT NULL,
+  body TEXT NOT NULL,
+  size TEXT,
+  contact TEXT,
+  status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','approved','hidden')),
+  verified INTEGER NOT NULL DEFAULT 0,
+  source TEXT NOT NULL DEFAULT 'web',
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS reviews_product ON reviews(product_id, status);
 CREATE TABLE IF NOT EXISTS articles (
   id INTEGER PRIMARY KEY,
   slug TEXT NOT NULL UNIQUE,
@@ -185,9 +200,28 @@ export function openDb(file = dbPath()): DatabaseSync {
   const db = new DatabaseSync(file);
   db.exec("PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;");
   db.exec(SCHEMA);
+  migrate(db);
   const ins = db.prepare("INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)");
   for (const [k, v] of Object.entries(DEFAULT_SETTINGS)) ins.run(k, v);
   return db;
+}
+
+let technologyAdded = false;
+/** เพิ่มคอลัมน์ใหม่ให้ DB เดิม (CREATE TABLE IF NOT EXISTS ไม่เพิ่มคอลัมน์ให้ตารางที่มีอยู่แล้ว) */
+function migrate(db: DatabaseSync) {
+  const cols = (db.prepare("PRAGMA table_info(products)").all() as { name: string }[]).map((c) => c.name);
+  if (!cols.includes("technology")) {
+    db.exec("ALTER TABLE products ADD COLUMN technology TEXT");
+    technologyAdded = true;
+  }
+}
+
+/** เติมนวัตกรรมเนื้อผ้าจาก CSV ให้สินค้าที่มีอยู่แล้ว (ครั้งเดียวหลังเพิ่มคอลัมน์) */
+export function backfillTechnology(db: DatabaseSync, products: ImportedProduct[]) {
+  const up = db.prepare("UPDATE products SET technology = ? WHERE sku = ? AND technology IS NULL");
+  transaction(db, () => {
+    for (const p of products) if (p.technology) up.run(p.technology, p.sku);
+  });
 }
 
 /** Shared connection for the Next.js server. Seeds the catalog on first boot. */
@@ -198,6 +232,8 @@ export function getDb(): DatabaseSync {
   const csv = path.join(process.cwd(), "data", "product-master.csv");
   if (n === 0 && existsSync(csv)) {
     importProducts(db, parseProductMaster(readFileSync(csv, "utf8")));
+  } else if (technologyAdded && existsSync(csv)) {
+    backfillTechnology(db, parseProductMaster(readFileSync(csv, "utf8")));
   }
   seedArticles(db);
   instance = db;
@@ -227,11 +263,11 @@ export function importProducts(db: DatabaseSync, products: ImportedProduct[], op
   const res: ImportResult = { products: 0, variants: 0, created: 0, updated: 0 };
   const findProduct = db.prepare("SELECT id FROM products WHERE sku = ?");
   const insertProduct = db.prepare(`INSERT INTO products
-    (sku, slug, name, name_en, category, gender, collection, short_description, description, material, care, fit,
+    (sku, slug, name, name_en, category, gender, collection, technology, short_description, description, material, care, fit,
      features, seo_title, seo_description, size_chart_url, video_url, images, status)
-    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`);
+    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`);
   const updateProduct = db.prepare(`UPDATE products SET
-    name=?, name_en=?, category=?, gender=?, collection=?, short_description=?, description=?, material=?, care=?, fit=?,
+    name=?, name_en=?, category=?, gender=?, collection=?, technology=?, short_description=?, description=?, material=?, care=?, fit=?,
     features=?, seo_title=?, seo_description=?, size_chart_url=?, video_url=?, images=?, updated_at=datetime('now')
     WHERE id=?`);
   const upsertVariant = db.prepare(`INSERT INTO variants (product_id, sku, color, size, price, compare_at, stock, image, barcode, weight)
@@ -243,7 +279,7 @@ export function importProducts(db: DatabaseSync, products: ImportedProduct[], op
   transaction(db, () => {
     for (const p of products) {
       const fields = [
-        p.name, p.nameEn, p.category, p.gender, p.collection, p.shortDescription, p.description, p.material,
+        p.name, p.nameEn, p.category, p.gender, p.collection, p.technology, p.shortDescription, p.description, p.material,
         p.care, p.fit, p.features, p.seoTitle, p.seoDescription, p.sizeChartUrl, p.videoUrl, JSON.stringify(p.images),
       ] as const;
       const existing = findProduct.get(p.sku) as { id: number } | undefined;

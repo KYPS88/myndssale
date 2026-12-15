@@ -7,9 +7,10 @@ import { getSettings } from "@/lib/db";
 import { site } from "@/lib/site";
 import { ProductDetail } from "@/components/ProductDetail";
 import { ProductCard } from "@/components/ProductCard";
+import { Reviews } from "@/components/store/Reviews";
 import { Img } from "@/components/Img";
 
-type Params = { params: Promise<{ slug: string }> };
+type Params = { params: Promise<{ slug: string }>; searchParams?: Promise<Record<string, string | string[] | undefined>> };
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const p = getProductBySlug((await params).slug);
@@ -29,7 +30,8 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   };
 }
 
-export default async function ProductPage({ params }: Params) {
+export default async function ProductPage({ params, searchParams }: Params) {
+  const colorParam = (await searchParams)?.color;
   const p = getProductBySlug((await params).slug);
   if (!p) notFound();
   const vs = sellable(p);
@@ -55,6 +57,9 @@ export default async function ProductPage({ params }: Params) {
       offerCount: vs.length,
       availability: vs.some((v) => v.stock > 0) ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
     },
+    ...(p.review_count > 0 && p.rating
+      ? { aggregateRating: { "@type": "AggregateRating", ratingValue: p.rating, reviewCount: p.review_count, bestRating: 5, worstRating: 1 } }
+      : {}),
   };
 
   const details: [string, string | null][] = [
@@ -72,10 +77,11 @@ export default async function ProductPage({ params }: Params) {
         <Link href="/">หน้าแรก</Link> / <Link href={`/products?category=${encodeURIComponent(p.category)}`}>{p.category}</Link> / <span>{p.name}</span>
       </nav>
       <ProductDetail
-        p={{ slug: p.slug, sku: p.sku, name: p.name, images: p.images, sizes, variants: vs.map(({ id, sku, color, size, price, compare_at, stock, image }) => ({ id, sku, color, size, price, compare_at, stock, image })) }}
+        p={{ slug: p.slug, sku: p.sku, name: p.name, images: p.images, sizes, rating: p.rating, reviewCount: p.review_count, variants: vs.map(({ id, sku, color, size, price, compare_at, stock, image }) => ({ id, sku, color, size, price, compare_at, stock, image })) }}
         lineUrl={site.contact.lineUrl}
         lineQr={site.contact.lineQr}
         webOrder={getSettings().web_order_enabled === "1"}
+        initialColor={typeof colorParam === "string" ? colorParam : undefined}
       />
 
       <section className="mt-12 grid gap-8 md:grid-cols-2 lg:gap-14">
@@ -108,11 +114,12 @@ export default async function ProductPage({ params }: Params) {
         )}
       </section>
 
+      <Reviews productId={p.id} rating={p.rating} count={p.review_count} sizes={sizes} />
+
       {related.length > 0 && (
         <section className="mt-16">
-          <p className="eyebrow">You may also like</p>
-          <h2 className="mb-7 mt-3 text-2xl font-medium sm:text-[28px]">สินค้าที่คุณอาจชอบ</h2>
-          <div className="grid grid-cols-2 gap-x-3 gap-y-10 sm:gap-x-5 md:grid-cols-4">
+          <div className="sectionTitle"><h2>สินค้าที่คุณอาจชอบ</h2></div>
+          <div className="grid4 items">
             {related.map((r) => <ProductCard key={r.slug} p={r} />)}
           </div>
         </section>

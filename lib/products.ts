@@ -1,6 +1,5 @@
 import { getDb } from "./db.ts";
 import { sizeRank } from "./catalog.ts";
-import { benefitOf, type BenefitKey } from "./home.ts";
 
 export type Variant = {
   id: number;
@@ -22,6 +21,7 @@ export type Product = {
   category: string;
   gender: string;
   collection: string | null;
+  technology: string | null;
   short_description: string | null;
   description: string | null;
   material: string | null;
@@ -37,6 +37,9 @@ export type Product = {
   featured: number;
   sold_count: number;
   created_at: string;
+  /** คะแนนเฉลี่ยจากรีวิวที่อนุมัติแล้ว (null = ยังไม่มีรีวิว) */
+  rating: number | null;
+  review_count: number;
   variants: Variant[];
 };
 
@@ -57,9 +60,11 @@ export type ProductCard = {
   colors: { name: string; image: string | null }[];
   sizes: string[];
   inStock: boolean;
-  /** คำอธิบายสั้นจากชีต และจุดเด่นที่ใช้ติดป้ายบนการ์ด */
+  /** คำอธิบายสั้นจากชีต และนวัตกรรมเนื้อผ้า (หมวดหมู่ย่อย) */
   description: string;
-  benefit: BenefitKey;
+  technology: string | null;
+  rating: number | null;
+  reviewCount: number;
   featured: number;
   sold: number;
   createdAt: string;
@@ -83,10 +88,15 @@ function hydrate(rows: Row[], variants: (Variant & { product_id: number })[]): P
   }));
 }
 
+// คะแนนรีวิวมาจากรีวิวที่แอดมินอนุมัติแล้วเท่านั้น
+const PRODUCT_COLS = `p.*,
+  (SELECT ROUND(AVG(r.rating), 1) FROM reviews r WHERE r.product_id = p.id AND r.status = 'approved') AS rating,
+  (SELECT COUNT(*) FROM reviews r WHERE r.product_id = p.id AND r.status = 'approved') AS review_count`;
+
 export function getAllProducts(opts: { includeHidden?: boolean } = {}): Product[] {
   const db = getDb();
   const rows = db
-    .prepare(`SELECT * FROM products ${opts.includeHidden ? "" : "WHERE status = 'active'"} ORDER BY featured DESC, id`)
+    .prepare(`SELECT ${PRODUCT_COLS} FROM products p ${opts.includeHidden ? "" : "WHERE p.status = 'active'"} ORDER BY p.featured DESC, p.id`)
     .all() as Row[];
   const variants = db.prepare("SELECT * FROM variants").all() as (Variant & { product_id: number })[];
   return hydrate(rows, variants);
@@ -94,7 +104,7 @@ export function getAllProducts(opts: { includeHidden?: boolean } = {}): Product[
 
 export function getProductBySlug(slug: string, opts: { includeHidden?: boolean } = {}): Product | null {
   const db = getDb();
-  const row = db.prepare("SELECT * FROM products WHERE slug = ?").get(slug) as Row | undefined;
+  const row = db.prepare(`SELECT ${PRODUCT_COLS} FROM products p WHERE p.slug = ?`).get(slug) as Row | undefined;
   if (!row || (!opts.includeHidden && row.status !== "active")) return null;
   const variants = db.prepare("SELECT * FROM variants WHERE product_id = ?").all(row.id) as (Variant & {
     product_id: number;
@@ -138,14 +148,16 @@ export function toCard(p: Product): ProductCard {
     sizes: [...new Set(vs.map((v) => v.size))].sort((a, b) => sizeRank(a) - sizeRank(b)),
     inStock: inStockVs.length > 0,
     description: p.short_description ?? "",
-    benefit: benefitOf(p),
+    technology: p.technology,
+    rating: p.rating,
+    reviewCount: p.review_count,
     featured: p.featured,
     sold: p.sold_count,
     createdAt: p.created_at,
   };
 }
 
-export type SortKey = "recommended" | "newest" | "price_asc" | "price_desc" | "popular" | "discount";
+export type SortKey = "recommended" | "newest" | "price_asc" | "price_desc" | "popular" | "discount" | "rating";
 
 export const SORTS: { key: SortKey; label: string }[] = [
   { key: "recommended", label: "แนะนำ" },
@@ -154,6 +166,7 @@ export const SORTS: { key: SortKey; label: string }[] = [
   { key: "price_asc", label: "ราคา ต่ำ → สูง" },
   { key: "price_desc", label: "ราคา สูง → ต่ำ" },
   { key: "discount", label: "ส่วนลดมากสุด" },
+  { key: "rating", label: "คะแนนรีวิวสูงสุด" },
 ];
 
 export type ListQuery = {
@@ -163,12 +176,16 @@ export type ListQuery = {
   category?: string[];
   gender?: string[];
   collection?: string[];
+  /** นวัตกรรมเนื้อผ้า เช่น UltraCool */
+  tech?: string[];
   color?: string[];
   size?: string[];
   minPrice?: number;
   maxPrice?: number;
   inStock?: boolean;
   sale?: boolean;
+  /** หน้า Sale: แสดงเฉพาะรุ่นที่ลดไม่เกิน n% */
+  maxDiscount?: number;
   sort?: SortKey;
   page?: number;
   perPage?: number;
@@ -182,7 +199,7 @@ export function matchesQuery(p: Product, q: string): boolean {
   const terms = normalizeText(q).split(" ").filter(Boolean);
   if (!terms.length) return true;
   const hay = normalizeText(
-    [p.name, p.name_en, p.sku, p.category, p.collection, p.gender, ...p.variants.map((v) => `${v.sku} ${v.color}`)]
+    [p.name, p.name_en, p.sku, p.category, p.collection, p.technology, p.gender, ...p.variants.map((v) => `${v.sku} ${v.color}`)]
       .filter(Boolean)
       .join(" "),
   );
@@ -199,6 +216,7 @@ export function listProducts(query: ListQuery) {
     if (has(query.category) && !query.category!.includes(p.category)) return false;
     if (has(query.gender) && !query.gender!.includes(p.gender)) return false;
     if (has(query.collection) && !query.collection!.includes(p.collection ?? "")) return false;
+    if (has(query.tech) && !query.tech!.includes(p.technology ?? "")) return false;
     const vs = sellable(p).filter(
       (v) =>
         (!has(query.color) || query.color!.includes(v.color)) &&
@@ -211,7 +229,8 @@ export function listProducts(query: ListQuery) {
     return vs.length > 0;
   });
 
-  const cards = items.map(toCard);
+  let cards = items.map(toCard);
+  if (query.maxDiscount != null) cards = cards.filter((c) => c.discountPct > 0 && c.discountPct <= query.maxDiscount!);
   const sort = query.sort ?? "recommended";
   const cmp: Record<SortKey, (a: ProductCard, b: ProductCard) => number> = {
     recommended: (a, b) => b.featured - a.featured || Number(b.inStock) - Number(a.inStock) || b.sold - a.sold || a.id - b.id,
@@ -220,6 +239,7 @@ export function listProducts(query: ListQuery) {
     price_asc: (a, b) => a.price - b.price,
     price_desc: (a, b) => b.price - a.price,
     discount: (a, b) => b.discountPct - a.discountPct,
+    rating: (a, b) => (b.rating ?? 0) - (a.rating ?? 0) || b.reviewCount - a.reviewCount || b.sold - a.sold,
   };
   cards.sort(cmp[sort]);
 

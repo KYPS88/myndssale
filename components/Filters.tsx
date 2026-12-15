@@ -142,25 +142,44 @@ export function Filters({ facets, total }: { facets: Facets; total: number }) {
     </div>
   );
 
+  const genderNow = values("gender");
+  const pickGender = (g: string) => {
+    const u = new URLSearchParams(sp.toString());
+    u.delete("title");
+    if (g) u.set("gender", g);
+    else u.delete("gender");
+    push(u);
+  };
+  const cats = values("category");
   return (
     <>
-      <div className="mb-5 flex items-center justify-between gap-3 lg:col-span-2">
-        <button className="btn-outline lg:hidden" onClick={() => setOpen(true)}>
-          ตัวกรอง{activeCount ? ` (${activeCount})` : ""}
-        </button>
-        <span className="hidden text-sm text-muted lg:block">{total} สินค้า</span>
-        <label className="ml-auto flex items-center gap-2 text-sm">
-          <span className="hidden sm:inline">เรียงตาม</span>
-          <select className="input w-auto py-2" value={sp.get("sort") ?? "recommended"} onChange={(e) => setParam("sort", e.target.value === "recommended" ? "" : e.target.value)}>
-            {SORTS.map((s) => <option key={s.key} value={s.key}>{s.label}</option>)}
+      <div className="bar sale-bar">
+        <div className="tags" aria-label="กลุ่มสินค้า">
+          {GENDER_TAGS.map(([g, label]) => (
+            <button key={label} type="button" aria-pressed={g ? genderNow.length === 1 && genderNow[0] === g : genderNow.length === 0} onClick={() => pickGender(g)}>
+              {label}
+            </button>
+          ))}
+        </div>
+        <div className="sale-tools">
+          {facets.category.length > 1 && (
+            <select aria-label="ประเภทสินค้า" value={cats.length === 1 ? cats[0] : ""} onChange={(e) => setParam("category", e.target.value)}>
+              <option value="">{cats.length > 1 ? "หลายประเภท" : "ทุกประเภท"}</option>
+              {facets.category.map((f) => <option key={f.value} value={f.value}>{f.value}</option>)}
+            </select>
+          )}
+          <select aria-label="เรียงสินค้า" value={sp.get("sort") ?? "recommended"} onChange={(e) => setParam("sort", e.target.value === "recommended" ? "" : e.target.value)}>
+            {SORTS.map((s) => <option key={s.key} value={s.key}>{s.key === "recommended" ? "เรียงตามแนะนำ" : s.label}</option>)}
           </select>
-        </label>
+          <button type="button" className="filter-open" onClick={() => setOpen(true)}>
+            ตัวกรอง{activeCount ? ` (${activeCount})` : ""}
+          </button>
+        </div>
       </div>
-      <aside className="hidden lg:block">{body}</aside>
       {open && (
-        <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true">
+        <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label="ตัวกรอง">
           <div className="absolute inset-0 bg-black/40" onClick={() => setOpen(false)} />
-          <div className="absolute inset-y-0 left-0 flex w-80 max-w-[90%] flex-col bg-white">
+          <div className="absolute inset-y-0 right-0 flex w-80 max-w-[90%] flex-col bg-white">
             <div className="flex items-center justify-between border-b border-line p-4">
               <span className="font-semibold">ตัวกรอง</span>
               <button onClick={() => setOpen(false)} aria-label="ปิด"><CloseIcon /></button>
@@ -175,6 +194,8 @@ export function Filters({ facets, total }: { facets: Facets; total: number }) {
     </>
   );
 }
+
+const GENDER_TAGS: [string, string][] = [["", "ทั้งหมด"], ["UNISEX", "ผู้ชาย"], ["WOMEN", "ผู้หญิง"], ["KIDS", "เด็ก"]];
 
 function Group({ title, children }: { title: string; children: React.ReactNode }) {
   return (

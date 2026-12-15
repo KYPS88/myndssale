@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { isAdmin } from "@/lib/auth";
 import { logout } from "../actions";
+import { countPendingReviews } from "@/lib/reviews";
 
 const NAV = [
   { href: "/admin", label: "ภาพรวม" },
@@ -10,6 +11,7 @@ const NAV = [
   { href: "/admin/products", label: "สินค้า / สต็อก" },
   { href: "/admin/stock-sync", label: "สต็อก JST" },
   { href: "/admin/coupons", label: "คูปอง" },
+  { href: "/admin/reviews", label: "รีวิว" },
   { href: "/admin/articles", label: "บทความ" },
   { href: "/admin/import", label: "นำเข้าสินค้า" },
   { href: "/admin/settings", label: "ตั้งค่าร้าน" },
@@ -17,10 +19,11 @@ const NAV = [
 
 export default async function Panel({ children }: { children: React.ReactNode }) {
   if (!(await isAdmin())) redirect("/admin/login");
+  const pending = countPendingReviews();
   return (
     <div className="container-x py-8">
       <div className="mb-6 flex flex-wrap items-center gap-2">
-        {NAV.map((n) => <Link key={n.href} href={n.href} className="rounded-full bg-white px-4 py-2 text-sm shadow-sm hover:bg-ink hover:text-white">{n.label}</Link>)}
+        {NAV.map((n) => <Link key={n.href} href={n.href} className="rounded-full bg-white px-4 py-2 text-sm shadow-sm hover:bg-ink hover:text-white">{n.label}{n.href === "/admin/reviews" && pending > 0 ? ` (${pending})` : ""}</Link>)}
         <form action={logout} className="ml-auto"><button className="text-sm text-muted underline">ออกจากระบบ</button></form>
       </div>
       {children}

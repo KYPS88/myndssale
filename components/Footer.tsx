@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { site } from "@/lib/site";
-import { Logo } from "./Logo";
+import { FooterSocial } from "@/components/store/FooterSocial";
 
 const LINKS = [
   { href: "/size-guide", label: "วิธีเลือกไซซ์" },
@@ -13,28 +13,31 @@ const LINKS = [
   { href: "/policies/cookies", label: "นโยบายคุกกี้" },
 ];
 
+/** ท้ายเว็บตามไฟล์ Figma: โลโก้ · © · Social Media และแถวลิงก์นโยบาย/ข้อมูลบริษัท */
 export function Footer() {
   return (
-    <footer className="mt-20 border-t border-[#e3ebf3] bg-page">
-      <div className="grid items-center gap-5 px-5 pb-6 pt-10 text-center sm:px-8 md:grid-cols-[1fr_auto_1fr] md:text-left">
-        <Link href="/" aria-label="Mynds หน้าแรก" className="justify-self-center md:justify-self-start">
-          <Logo size="lg" />
+    <>
+      <footer>
+        <Link className="brand" href="/" aria-label="กลับหน้าหลัก">
+          <img src="/brand/mynds-logo.png" alt="Mynds มีมายด์ไม่มีร้อน" width={620} height={242} />
         </Link>
-        <p className="text-[13px] text-ink">© {new Date().getFullYear()} {site.name} . Innovation for everyday life.</p>
-        <a href={site.contact.lineUrl} data-line="footer" target="_blank" rel="noopener" className="justify-self-center text-xs text-ink hover:text-brand md:justify-self-end">
-          ติดต่อ / สั่งซื้อทาง LINE {site.contact.lineId}
-        </a>
-      </div>
-      <div className="border-t border-[#e3ebf3] px-5 py-5 text-center text-[11px] leading-6 text-muted sm:px-8">
-        <nav className="flex flex-wrap justify-center gap-x-4" aria-label="ลิงก์ช่วยเหลือ">
+        <small>
+          © {new Date().getFullYear()} {site.name} · สั่งซื้อและสอบถามทาง LINE {site.contact.lineId}
+        </small>
+        <FooterSocial />
+      </footer>
+      <div className="legal">
+        <nav aria-label="ลิงก์ช่วยเหลือ">
           {LINKS.map((l) => (
-            <Link key={l.href} href={l.href} className="hover:text-ink">{l.label}</Link>
+            <Link key={l.href} href={l.href} className="hover:underline">
+              {l.label}
+            </Link>
           ))}
         </nav>
         <p className="mt-1">
           {site.company.name} · เลขประจำตัวผู้เสียภาษี {site.company.taxId} · {site.company.address}
         </p>
       </div>
-    </footer>
+    </>
   );
 }

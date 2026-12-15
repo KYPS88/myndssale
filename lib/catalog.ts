@@ -4,6 +4,7 @@
  * จึงต้องเดาหมวดหมู่และกลุ่มจากชื่อสินค้าแทน — ถ้าทีมกรอกคอลัมน์ในชีตแล้ว จะใช้ค่าจากชีตก่อนเสมอ
  */
 import { parseCsv } from "./csv.ts";
+import { normalizeTechnology } from "./innovations.ts";
 
 export type ImportedVariant = {
   sku: string;
@@ -25,6 +26,8 @@ export type ImportedProduct = {
   category: string;
   gender: "UNISEX" | "WOMEN" | "KIDS";
   collection: string | null;
+  /** นวัตกรรมเนื้อผ้า จากคอลัมน์ "หมวดหมู่ย่อย" */
+  technology: string | null;
   description: string | null;
   shortDescription: string | null;
   material: string | null;
@@ -246,6 +249,7 @@ export function parseProductMaster(csvText: string): ImportedProduct[] {
       category,
       gender: inferGender(name, sku, first("gender")),
       collection: inferCollection(name, sku, first("collection")),
+      technology: normalizeTechnology(first("subCategory")),
       description: clean(first("description")),
       shortDescription: clean(first("short")),
       material: clean(first("material")),
