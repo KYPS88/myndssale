@@ -5,7 +5,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
 import type { MenuBase, StoreMenu } from "@/lib/store-menu";
 import { useCart } from "@/components/CartProvider";
-import { Icon, LineMark } from "./Icon";
+import { Icon } from "./Icon";
 import { MenuSpotlight } from "./MenuSpotlight";
 
 const DESKTOP = "(min-width:806px)";
@@ -255,12 +255,15 @@ export function StoreHeader({ menu, webOrder, lineUrl }: { menu: StoreMenu; webO
           <Icon name="search" size={22} />
           <span>ค้นหา</span>
         </button>
+        <Link className="member-trigger" href="/track" aria-label="ติดตามคำสั่งซื้อ" title="ติดตามคำสั่งซื้อ">
+          <Icon name="member" size={22} />
+        </Link>
         {webOrder ? (
           <CartButton />
         ) : (
-          <a className="line-btn" href={lineUrl} target="_blank" rel="noopener" data-line="header" aria-label="สั่งซื้อ / สอบถามทาง LINE" title="สั่งซื้อทาง LINE">
-            <LineMark size={24} />
-          </a>
+          <Link href="/cart" aria-label="ตะกร้า — สั่งซื้อทาง LINE" title={`สั่งซื้อทาง LINE (${lineUrl.replace("https://", "")})`}>
+            <Icon name="bag" size={23} />
+          </Link>
         )}
         {panel && !mobile && (
           <button className="catalog-close" aria-label="ปิดเมนู" onClick={close}>

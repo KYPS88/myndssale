@@ -9,6 +9,7 @@ const PATHS: Record<string, React.ReactNode> = {
   layers: <path strokeWidth="1.2" d="m12 2 10 5-10 5L2 7Zm-10 10 10 5 10-5M2 17l10 5 10-5" />,
   arrow: <path d="M4 12h16m-6-6 6 6-6 6" />,
   search: <><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 4 4" /></>,
+  member: <><circle cx="12" cy="7.6" r="4.1" /><path d="M4 21v-1.2a8 6 0 0 1 16 0V21" /></>,
   bag: <><path d="M5 7h14l1 14H4L5 7Z" /><path d="M8 8V6a4 4 0 0 1 8 0v2" /></>,
   close: <path d="m6 6 12 12M18 6 6 18" />,
   plus: <path d="M12 5v14M5 12h14" />,

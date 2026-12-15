@@ -5,7 +5,7 @@ import { sizeRank } from "@/lib/catalog";
 import { innovationOf } from "@/lib/innovations";
 import { swatchBackground } from "@/lib/colors";
 import type { SP } from "@/lib/query";
-import { Price } from "@/components/ProductCard";
+import { Price } from "@/components/store/Price";
 import { COMPARE_MAX } from "@/lib/compare";
 import { CompareClear, CompareRemove, CompareSync } from "@/components/store/CompareControls";
 import { Icon } from "@/components/store/Icon";

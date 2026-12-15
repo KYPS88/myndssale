@@ -7,29 +7,12 @@ import { swatchBackground } from "@/lib/colors";
 import { Icon } from "@/components/store/Icon";
 import { CompareToggle } from "@/components/store/Compare";
 import { RatingLink } from "@/components/store/Stars";
+import { useQuickView } from "@/components/store/QuickView";
+import { Price } from "@/components/store/Price";
+
+export { Price };
 
 const GENDER_LABEL: Record<string, string> = { UNISEX: "Unisex", WOMEN: "ผู้หญิง", KIDS: "เด็ก" };
-
-const baht = (n: number) => `฿${n.toLocaleString("th-TH")}`;
-
-export function Price({ price, maxPrice, compareAt, className = "" }: { price: number; maxPrice?: number; compareAt?: number | null; className?: string }) {
-  const range = maxPrice && maxPrice > price ? ` – ${baht(maxPrice)}` : "";
-  if (!compareAt) return <span className={className}>{baht(price)}{range}</span>;
-  return (
-    <span className={`price-deal ${className}`}>
-      <s>
-        <span className="sr-only">ราคาปกติ </span>
-        {baht(compareAt)}
-      </s>
-      <strong>
-        <span className="sr-only">ราคาลด </span>
-        {baht(price)}
-        {range}
-      </strong>
-    </span>
-  );
-}
-
 
 /** การ์ดสินค้าตามโครง Figma: รูป + ป้ายลด + ปุ่ม +, สีที่เลือกได้, ชื่อ, ประเภท · นวัตกรรม, ราคา, ปุ่มเปรียบเทียบ */
 export function ProductCard({ p, priority }: { p: Card; priority?: boolean }) {
@@ -38,9 +21,16 @@ export function ProductCard({ p, priority }: { p: Card; priority?: boolean }) {
   const image = color?.image || p.image;
   const href = `/products/${p.slug}${color && shade > 0 ? `?color=${encodeURIComponent(color.name)}` : ""}`;
   const type = `${p.category} ${GENDER_LABEL[p.gender] ?? ""}`.trim();
+  const quick = useQuickView();
+  // คลิกปกติเปิดหน้าต่างเลือกสี/ไซซ์ (เหมือนไฟล์ Figma) · คลิกพร้อม Ctrl/Cmd หรือคลิกกลางยังเปิดหน้าสินค้าได้
+  const openQuick = (e: React.MouseEvent) => {
+    if (!quick || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+    e.preventDefault();
+    quick(p.slug, shade > 0 ? color?.name : undefined);
+  };
   return (
     <article className="product">
-      <Link className={`flat${p.inStock ? "" : " is-soldout"}`} href={href} aria-label={`ดูรายละเอียด ${p.name}`}>
+      <Link className={`flat${p.inStock ? "" : " is-soldout"}`} href={href} aria-label={`ดูรายละเอียด ${p.name}`} onClick={openQuick}>
         {p.discountPct > 0 && <span className="sale-mark">−{p.discountPct}%</span>}
         {!p.inStock && <span className="sold-label">สินค้าหมด</span>}
         {image ? <img src={image} alt={p.name} loading={priority ? "eager" : "lazy"} /> : null}

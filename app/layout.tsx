@@ -7,6 +7,7 @@ import { CartProvider } from "@/components/CartProvider";
 import { StoreHeader } from "@/components/store/StoreHeader";
 import { CompareTray } from "@/components/store/Compare";
 import { getStoreMenu } from "@/lib/store-menu";
+import { QuickViewProvider } from "@/components/store/QuickView";
 import { Footer } from "@/components/Footer";
 import { CartDrawer } from "@/components/CartDrawer";
 import { Tracking } from "@/components/Tracking";
@@ -43,10 +44,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className="min-h-screen font-sans">
         <CartProvider>
-          <StoreHeader menu={getStoreMenu()} webOrder={webOrder} lineUrl={site.contact.lineUrl} />
-          <main>{children}</main>
-          <Footer />
-          <CompareTray />
+          <QuickViewProvider webOrder={webOrder} lineUrl={site.contact.lineUrl}>
+            <StoreHeader menu={getStoreMenu()} webOrder={webOrder} lineUrl={site.contact.lineUrl} />
+            <main>{children}</main>
+            <Footer />
+            <CompareTray />
+          </QuickViewProvider>
           {webOrder && <CartDrawer freeShippingMin={Number(settings.free_shipping_min) || 0} />}
         </CartProvider>
         <Tracking />

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useWishlist } from "@/components/Wishlist";
-import { Price } from "@/components/ProductCard";
+import { Price } from "@/components/store/Price";
 import type { ProductCard as Card } from "@/lib/products";
 import { Img } from "@/components/Img";
 
