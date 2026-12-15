@@ -8,7 +8,7 @@ import { ProductCard } from "@/components/ProductCard";
 const GENDERS: [string, string][] = [["", "ทั้งหมด"], ["UNISEX", "ผู้ชาย"], ["WOMEN", "ผู้หญิง"]];
 
 /** "สินค้าของเรา" หน้าแรก: เลือกกลุ่ม ผู้ชาย/ผู้หญิง และประเภทสินค้าได้ทันทีโดยไม่โหลดหน้าใหม่ */
-export function Collection({ items, title = "สินค้าของเรา", limit = 8 }: { items: Card[]; title?: string; limit?: number }) {
+export function Collection({ items, title = "สินค้าของเรา", limit }: { items: Card[]; title?: string; limit?: number }) {
   const [gender, setGender] = useState("");
   const [type, setType] = useState("");
   const group = items.filter((p) => !gender || p.gender === gender);
@@ -44,11 +44,11 @@ export function Collection({ items, title = "สินค้าของเร�
         )}
       </div>
       <div className="grid4 items">
-        {matches.slice(0, limit).map((p) => (
+        {(limit ? matches.slice(0, limit) : matches).map((p) => (
           <ProductCard key={p.slug} p={p} />
         ))}
       </div>
-      {matches.length > limit && (
+      {limit != null && matches.length > limit && (
         <div className="mt-10 flex justify-center">
           <Link className="solid dark" href={`/products${more.size ? `?${more}` : ""}`}>
             ดูสินค้าทั้งหมด ({matches.length})
