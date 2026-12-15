@@ -4,6 +4,7 @@ import { Campaign } from "@/components/store/Campaign";
 import { Fabrics } from "@/components/store/Fabrics";
 import { Collection } from "@/components/store/Collection";
 import { Weave } from "@/components/store/Weave";
+import { site } from "@/lib/site";
 
 // หน้าแรกตามโครงไฟล์ Figma "Innovation Clothing Store": สไลด์นวัตกรรม → นวัตกรรมของเรา → สินค้าของเรา → ABOUT MYNDS
 export default function Home() {
@@ -33,9 +34,9 @@ export default function Home() {
             จากแดดเช้าระหว่างทางไปทำงาน ถึงลมเย็นตอนออกวิ่งที่สวน Mynds ออกแบบเสื้อผ้าให้เข้ากับชีวิตในเมืองไทย
             เราเริ่มจากการเลือกเส้นใยและโครงสร้างผ้า เพื่อให้เสื้อตัวที่คุณหยิบมาใส่ทุกวันเบาสบายและระบายอากาศได้ดี
           </p>
-          <Link className="more" href="/about">
+          <a className="more" href={site.social[0].href} target="_blank" rel="noopener noreferrer">
             รู้จัก Mynds ให้มากขึ้น
-          </Link>
+          </a>
         </article>
       </section>
     </>

@@ -32,7 +32,7 @@ function ShopMenu({ base }: { base: MenuBase }) {
           </div>
           <div className="catalog-group">
             <h3>รู้จัก Mynds</h3>
-            <Link href="/about">เรื่องราวของเรา</Link>
+            <Link href="/#story">เรื่องราวของเรา</Link>
             <Link href="/faq">ติดต่อเรา</Link>
           </div>
         </div>
@@ -215,7 +215,7 @@ export function StoreHeader({ menu, webOrder, lineUrl }: { menu: StoreMenu; webO
         <Link className="top-link" href="/innovations" aria-current={current("/innovations")} onPointerEnter={(e) => hover(e, "")} onPointerLeave={clear}>
           นวัตกรรมของเรา
         </Link>
-        <Link className="top-link" href="/about" aria-current={current("/about")} onPointerEnter={(e) => hover(e, "")} onPointerLeave={clear}>
+        <Link className="top-link" href="/#story" onPointerEnter={(e) => hover(e, "")} onPointerLeave={clear}>
           เกี่ยวกับ Mynds
         </Link>
         {menu.saleLimits.length > 0 && (
