@@ -1,9 +1,9 @@
 import { getSettings } from "@/lib/db";
 import { saveSettings } from "../../actions";
 
-export default async function Settings({ searchParams }: { searchParams: Promise<{ saved?: string }> }) {
+export default async function Settings({ searchParams }: { searchParams: Promise<{ saved?: string; error?: string }> }) {
   const s = getSettings();
-  const { saved } = await searchParams;
+  const { saved, error } = await searchParams;
   const F = ({ k, label, hint }: { k: string; label: string; hint?: string }) => (
     <div><label className="label" htmlFor={k}>{label}</label><input id={k} name={k} defaultValue={s[k]} className="input" />{hint && <p className="mt-1 text-xs text-muted">{hint}</p>}</div>
   );
@@ -11,6 +11,7 @@ export default async function Settings({ searchParams }: { searchParams: Promise
     <form action={saveSettings} className="space-y-6">
       <div className="flex items-center"><h1 className="text-2xl font-semibold">ตั้งค่าร้าน</h1><button className="btn-primary ml-auto">บันทึก</button></div>
       {saved && <p className="rounded-lg bg-ice-light p-3 text-sm text-ice-dark">บันทึกแล้ว</p>}
+      {error && <p className="rounded-lg bg-sale/10 p-3 text-sm text-sale">{error}</p>}
       <div className="card space-y-2 p-6">
         <h2 className="font-semibold">วิธีสั่งซื้อ</h2>
         <label className="flex items-start gap-2 text-sm">
@@ -36,6 +37,10 @@ export default async function Settings({ searchParams }: { searchParams: Promise
           <F k="cod_fee" label="ค่าธรรมเนียม COD (บาท)" />
           <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="card_enabled" defaultChecked={s.card_enabled === "1"} /> เปิดรับบัตรเครดิต (ทีมงานส่งลิงก์ชำระให้ลูกค้า จนกว่าจะเชื่อม payment gateway)</label>
         </div>
+      </div>
+      <div className="card space-y-4 p-6">
+        <h2 className="font-semibold">สถิติและการตลาด</h2>
+        <F k="ga_id" label="รหัสวัดผล Google Analytics (GA4)" hint="ขึ้นต้นด้วย G- เช่น G-AB12CD34EF (ดูที่ analytics.google.com › ผู้ดูแลระบบ › สตรีมข้อมูล) · เว้นว่าง = ปิด · เก็บสถิติเฉพาะผู้ที่กด “ยอมรับทั้งหมด” ในแถบคุกกี้" />
       </div>
       <div className="card space-y-2 p-6">
         <h2 className="font-semibold">ประวัติแบรนด์ (หน้า “ประวัติแบรนด์”)</h2>

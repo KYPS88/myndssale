@@ -12,6 +12,7 @@ import { Footer } from "@/components/Footer";
 import { CartDrawer } from "@/components/CartDrawer";
 import { Tracking } from "@/components/Tracking";
 import { SiteTracker } from "@/components/SiteTracker";
+import { normalizeGaId } from "@/lib/ga";
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -52,7 +53,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </QuickViewProvider>
           {webOrder && <CartDrawer freeShippingMin={Number(settings.free_shipping_min) || 0} />}
         </CartProvider>
-        <Tracking />
+        <Tracking gaId={normalizeGaId(settings.ga_id) ?? normalizeGaId(process.env.NEXT_PUBLIC_GA_ID)} />
         <SiteTracker />
       </body>
     </html>
