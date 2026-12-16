@@ -185,6 +185,8 @@ export const DEFAULT_SETTINGS: Record<string, string> = {
   brand_story: "",
   // สั่งซื้อผ่านตะกร้าบนเว็บ: "0" = ปิด ให้ลูกค้าสั่งทาง LINE แทน (ตั้งในหลังบ้าน › ตั้งค่าร้าน)
   web_order_enabled: "0",
+  // GA4 ของ Mynds (stream myndssale) — ใส่ครั้งแรกครั้งเดียว แอดมินแก้/ลบได้ที่ ตั้งค่าร้าน
+  ga_id: "G-DF9VCD5WTQ",
 };
 
 export type DB = DatabaseSync;
