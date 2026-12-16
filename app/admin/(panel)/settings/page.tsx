@@ -40,7 +40,7 @@ export default async function Settings({ searchParams }: { searchParams: Promise
       </div>
       <div className="card space-y-4 p-6">
         <h2 className="font-semibold">สถิติและการตลาด</h2>
-        <F k="gtm_id" label="รหัส Google Tag Manager" hint="เช่น GTM-ABC1234 (ดูได้ที่มุมบนของ tagmanager.google.com) · เว้นว่าง = ปิด · ทำงานเฉพาะผู้ที่กด “ยอมรับทั้งหมด” ในแถบคุกกี้ · ถ้าใส่ GA4/Meta Pixel ไว้ใน GTM แล้ว ไม่ต้องตั้ง NEXT_PUBLIC_GA_ID / NEXT_PUBLIC_META_PIXEL_ID ซ้ำ (จะนับซ้ำ)" />
+        <F k="ga_id" label="รหัสวัดผล Google Analytics (GA4)" hint="ขึ้นต้นด้วย G- เช่น G-AB12CD34EF (ดูที่ analytics.google.com › ผู้ดูแลระบบ › สตรีมข้อมูล) · เว้นว่าง = ปิด · เก็บสถิติเฉพาะผู้ที่กด “ยอมรับทั้งหมด” ในแถบคุกกี้" />
       </div>
       <div className="card space-y-2 p-6">
         <h2 className="font-semibold">ประวัติแบรนด์ (หน้า “ประวัติแบรนด์”)</h2>

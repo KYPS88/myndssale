@@ -34,7 +34,7 @@ Run `npm run lint && npm test && npx next build` before pushing.
 - `lib/site.ts`: brand and company info and contact (LINE @mynds.brand — basic ID @693ppazy, add-friend link https://lin.ee/5tuCkXQF, QR at `public/brand/line-qr.png`). `lib/policies.ts` holds the policy texts, which are **drafts pending legal review**.
 - `lib/reviews.ts` + `app/api/reviews` + admin › รีวิว: real customer reviews. Web submissions start `pending`; only `approved` reviews count toward `products.rating`/`review_count` (computed in the product SELECT). Admin can enter reviews received elsewhere (source + verified badge). Never seed sample or invented reviews.
 - Routes added for the prototype: `/innovations`, `/innovations/[slug]?gender=`, `/sale?upto=&gender=&sort=`, `/search?q=`, `/compare?items=a,b,c`. "ผู้ชาย" means gender UNISEX (the sheet has no MEN).
-- `components/`: client UI. `CartProvider` keeps the cart in localStorage. Analytics in `analytics.ts`/`Tracking.tsx` fire GA4, Meta Pixel and Google Tag Manager only after cookie consent. The GTM container ID is the `gtm_id` setting (admin › ตั้งค่าร้าน, validated by `lib/gtm.ts`, falls back to `NEXT_PUBLIC_GTM_ID`); `track()` already pushes GA4-style ecommerce events to `dataLayer` for GTM.
+- `components/`: client UI. `CartProvider` keeps the cart in localStorage. Analytics in `analytics.ts`/`Tracking.tsx` fire GA4 and Meta Pixel only after cookie consent. The GA4 measurement ID is the `ga_id` setting (admin › ตั้งค่าร้าน, validated by `lib/ga.ts`, falls back to `NEXT_PUBLIC_GA_ID`).
 - `public/brand/`: logos (the blue logo is the CI colour #1F62AF), favicon and OG image.
 
 ## Rules
