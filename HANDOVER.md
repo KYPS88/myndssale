@@ -31,6 +31,7 @@
 | `DATABASE_PATH` | ✔ | `/data/mynds.db` (ต้องชี้ไปที่ Volume) |
 | `NEXT_PUBLIC_SITE_URL` | ✔ | URL จริง ใช้ทำ sitemap/canonical — เปลี่ยนแล้วต้อง Redeploy |
 | `NEXT_PUBLIC_GA_ID`, `NEXT_PUBLIC_META_PIXEL_ID` | | Tracking (ทำงานหลังลูกค้ายอมรับคุกกี้) |
+| `NEXT_PUBLIC_GTM_ID` | | สำรองของรหัส Google Tag Manager — ปกติใส่ที่ หลังบ้าน › ตั้งค่าร้าน › สถิติและการตลาด (ค่าในหลังบ้านมาก่อน) |
 | `LINE_CHANNEL_ACCESS_TOKEN`, `LINE_NOTIFY_TO` | | แจ้งออเดอร์ใหม่เข้า LINE ของทีม |
 | `JST_APP_KEY`, `JST_APP_SECRET`, `JST_ACCESS_TOKEN` | | ซิงก์สต็อกจาก JST ผ่าน API (ต้องซื้อ License — ถ้าไม่ใช้ ให้อัปโหลดไฟล์สต็อกที่หลังบ้าน › สต็อก JST แทน) · `JST_API_BASE`, `JST_INVENTORY_PATH`, `JST_WMS_CO_ID`, `JST_SYNC_MINUTES` ปรับได้ |
 | `NEXT_PUBLIC_NOINDEX` | | `1` บน staging กัน Google index |
