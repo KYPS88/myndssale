@@ -1,8 +1,13 @@
-import { getSettings } from "@/lib/db";
+import { getDb, getSettings } from "@/lib/db";
+import { bangkokDay } from "@/lib/analytics";
+import { creditsLeft, tryonConfig } from "@/lib/tryon";
 import { saveSettings } from "../../actions";
 
 export default async function Settings({ searchParams }: { searchParams: Promise<{ saved?: string; error?: string }> }) {
   const s = getSettings();
+  const ai = tryonConfig(s);
+  const aiToday = (getDb().prepare("SELECT COUNT(*) n FROM tryon_log WHERE day = ?").get(bangkokDay()) as { n: number }).n;
+  const credits = ai.configured ? await creditsLeft(ai) : null;
   const { saved, error } = await searchParams;
   const F = ({ k, label, hint }: { k: string; label: string; hint?: string }) => (
     <div><label className="label" htmlFor={k}>{label}</label><input id={k} name={k} defaultValue={s[k]} className="input" />{hint && <p className="mt-1 text-xs text-muted">{hint}</p>}</div>
@@ -41,6 +46,22 @@ export default async function Settings({ searchParams }: { searchParams: Promise
       <div className="card space-y-4 p-6">
         <h2 className="font-semibold">สถิติและการตลาด</h2>
         <F k="ga_id" label="รหัสวัดผล Google Analytics (GA4)" hint="ขึ้นต้นด้วย G- เช่น G-AB12CD34EF (ดูที่ analytics.google.com › ผู้ดูแลระบบ › สตรีมข้อมูล) · เว้นว่าง = ปิด · เก็บสถิติเฉพาะผู้ที่กด “ยอมรับทั้งหมด” ในแถบคุกกี้" />
+      </div>
+      <div className="card space-y-4 p-6">
+        <h2 className="font-semibold">AI ลองเสื้อ (หน้า Lookbook)</h2>
+        <p className="text-sm text-muted">
+          {ai.configured
+            ? `เชื่อมต่อ FASHN แล้ว · ใช้ไปวันนี้ ${aiToday} ครั้ง${credits !== null ? ` · เครดิตคงเหลือ ${credits.toLocaleString("th-TH")}` : ""} (1 ครั้ง ≈ 1 เครดิต)`
+            : "ยังไม่ได้ตั้งค่า FASHN_API_KEY ใน Railway › Variables — ตั้งแล้วจึงเปิดใช้งานได้"}
+        </p>
+        <label className="flex items-start gap-2 text-sm">
+          <input type="checkbox" name="ai_tryon_enabled" defaultChecked={s.ai_tryon_enabled === "1"} className="mt-1" disabled={!ai.configured} />
+          <span>เปิดปุ่ม <b>“ให้ AI ลองเสื้อให้”</b> <span className="text-muted">— ลูกค้าต้องกดยินยอมส่งรูปก่อนทุกครั้ง เว็บไม่เก็บรูปลูกค้า</span></span>
+        </label>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <F k="ai_tryon_per_visitor" label="จำกัดครั้งต่อคนต่อวัน" hint="แนะนำ 3" />
+          <F k="ai_tryon_daily_cap" label="จำกัดรวมทั้งเว็บต่อวัน" hint="คุมค่าใช้จ่ายสูงสุดต่อวัน (ครั้ง ≈ เครดิต)" />
+        </div>
       </div>
       <div className="card space-y-2 p-6">
         <h2 className="font-semibold">ประวัติแบรนด์ (หน้า “ประวัติแบรนด์”)</h2>

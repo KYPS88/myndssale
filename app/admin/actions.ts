@@ -115,7 +115,7 @@ export async function deleteCoupon(formData: FormData) {
   redirect("/admin/coupons");
 }
 
-const SETTING_KEYS = ["shipping_flat", "free_shipping_min", "cod_enabled", "cod_fee", "card_enabled", "bank_name", "bank_account_name", "bank_account_no", "promptpay_id", "shipping_note", "announcement", "brand_story", "web_order_enabled", "ga_id"];
+const SETTING_KEYS = ["shipping_flat", "free_shipping_min", "cod_enabled", "cod_fee", "card_enabled", "bank_name", "bank_account_name", "bank_account_no", "promptpay_id", "shipping_note", "announcement", "brand_story", "web_order_enabled", "ga_id", "ai_tryon_enabled", "ai_tryon_per_visitor", "ai_tryon_daily_cap"];
 
 export async function saveSettings(formData: FormData) {
   await guard();
@@ -125,7 +125,9 @@ export async function saveSettings(formData: FormData) {
   const ga = normalizeGaId(gaRaw);
   if (gaRaw && !ga) redirect("/admin/settings?error=" + encodeURIComponent("รหัส Google Analytics ต้องขึ้นต้นด้วย G- เช่น G-AB12CD34EF (ยังไม่ได้บันทึก)"));
   for (const k of SETTING_KEYS) {
-    const v = k === "ga_id" ? ga ?? "" : k.endsWith("_enabled") ? (formData.get(k) ? "1" : "0") : String(formData.get(k) ?? "").trim();
+    const v = k === "ga_id" ? ga ?? ""
+      : k === "ai_tryon_per_visitor" || k === "ai_tryon_daily_cap" ? String(Math.max(0, Math.floor(Number(formData.get(k)) || 0)))
+      : k.endsWith("_enabled") ? (formData.get(k) ? "1" : "0") : String(formData.get(k) ?? "").trim();
     st.run(k, v);
   }
   revalidatePath("/", "layout");

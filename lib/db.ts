@@ -163,6 +163,15 @@ CREATE TABLE IF NOT EXISTS analytics_events (
   place TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_analytics_day ON analytics_events(day, type);
+CREATE TABLE IF NOT EXISTS tryon_log (
+  id INTEGER PRIMARY KEY,
+  day TEXT NOT NULL,
+  visitor TEXT NOT NULL,
+  prediction_id TEXT NOT NULL UNIQUE,
+  slug TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_tryon_day ON tryon_log(day, visitor);
 CREATE TABLE IF NOT EXISTS settings (
   key TEXT PRIMARY KEY,
   value TEXT NOT NULL
@@ -187,6 +196,10 @@ export const DEFAULT_SETTINGS: Record<string, string> = {
   web_order_enabled: "0",
   // GA4 ของ Mynds (stream myndssale) — ใส่ครั้งแรกครั้งเดียว แอดมินแก้/ลบได้ที่ ตั้งค่าร้าน
   ga_id: "G-DF9VCD5WTQ",
+  // AI ลองเสื้อ (FASHN) — ต้องตั้ง FASHN_API_KEY ใน Railway ด้วย · จำกัดครั้ง/คน/วัน และรวมทั้งเว็บ/วัน เพื่อคุมค่าใช้จ่าย
+  ai_tryon_enabled: "0",
+  ai_tryon_per_visitor: "3",
+  ai_tryon_daily_cap: "30",
 };
 
 export type DB = DatabaseSync;
