@@ -215,6 +215,9 @@ export function StoreHeader({ menu, webOrder, lineUrl }: { menu: StoreMenu; webO
         <Link className="top-link" href="/innovations" aria-current={current("/innovations")} onPointerEnter={(e) => hover(e, "")} onPointerLeave={clear}>
           นวัตกรรมของเรา
         </Link>
+        <Link className="top-link" href="/lookbook" aria-current={current("/lookbook")} onPointerEnter={(e) => hover(e, "")} onPointerLeave={clear}>
+          Lookbook ลองชุด
+        </Link>
         <Link className="top-link" href="/#story" onPointerEnter={(e) => hover(e, "")} onPointerLeave={clear}>
           เกี่ยวกับ Mynds
         </Link>
