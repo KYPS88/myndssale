@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { Img } from "@/components/Img";
 import { Price } from "./Price";
+import { Mannequin } from "./Mannequin";
 import { swatchBackground } from "@/lib/colors";
 import {
   FAMILY_LABEL,
@@ -305,6 +306,8 @@ function ProfileForm({ profile, set, onPhoto, hasPhoto }: { profile: FitProfile;
   );
 }
 
+const MODE_LABEL = { overlay: "วางบนรูป", side: "วางข้างกัน", doll: "หุ่นจำลอง", product: "รูปสินค้า" } as const;
+
 function Stage({ ai, photo, item, look, profile, onColor, onAdd, full, added }: {
   ai: boolean;
   photo: string | null;
@@ -316,11 +319,11 @@ function Stage({ ai, photo, item, look, profile, onColor, onAdd, full, added }: 
   full: boolean;
   added: boolean;
 }) {
-  const [mode, setMode] = useState<"side" | "overlay">("side");
+  const [mode, setMode] = useState<"doll" | "product" | "side" | "overlay">("doll");
   const [pos, setPos] = useState({ x: 50, y: 55, scale: 60, opacity: 90 });
   const drag = useRef<{ id: number; box: DOMRect } | null>(null);
   useEffect(() => {
-    if (photo) setMode("overlay");
+    setMode(photo ? "overlay" : "doll");
   }, [photo]);
 
   if (!item || !look) {
@@ -345,15 +348,13 @@ function Stage({ ai, photo, item, look, profile, onColor, onAdd, full, added }: 
     <div className="card overflow-hidden">
       <div className="flex flex-wrap items-center gap-2 border-b border-line px-4 py-2 text-sm">
         <span className="font-medium">ห้องลองชุด</span>
-        {photo && (
-          <div className="ml-auto flex gap-1" role="radiogroup" aria-label="รูปแบบการแสดง">
-            {(["overlay", "side"] as const).map((m) => (
-              <button key={m} type="button" role="radio" aria-checked={mode === m} onClick={() => setMode(m)} className={`rounded px-2 py-1 text-xs ${mode === m ? "bg-brand text-white" : "bg-soft"}`}>
-                {m === "overlay" ? "วางบนรูป" : "วางข้างกัน"}
-              </button>
-            ))}
-          </div>
-        )}
+        <div className="ml-auto flex flex-wrap gap-1" role="radiogroup" aria-label="รูปแบบการแสดง">
+          {(photo ? (["overlay", "side", "doll"] as const) : (["doll", "product"] as const)).map((m) => (
+            <button key={m} type="button" role="radio" aria-checked={mode === m} onClick={() => setMode(m)} className={`rounded px-2 py-1 text-xs ${mode === m ? "bg-brand text-white" : "bg-soft"}`}>
+              {MODE_LABEL[m]}
+            </button>
+          ))}
+        </div>
       </div>
       <div className="grid gap-0 md:grid-cols-[1.1fr_1fr]">
         <div className="bg-soft p-3">
@@ -386,6 +387,17 @@ function Stage({ ai, photo, item, look, profile, onColor, onAdd, full, added }: 
                 <label>ความชัด<input type="range" min={30} max={100} value={pos.opacity} onChange={(e) => setPos({ ...pos, opacity: +e.target.value })} className="w-full" /></label>
               </div>
               <p className="mt-1 text-xs text-muted">ลากเสื้อไปวางบนตัว · เป็นภาพจำลองเพื่อดูสีและสัดส่วนคร่าว ๆ ไม่ใช่การสวมจริง</p>
+            </>
+          ) : mode === "doll" ? (
+            <>
+              <div className="relative mx-auto aspect-[3/4] max-h-[520px] rounded-md bg-white p-2">
+                <Mannequin profile={profile} category={item.category} fit={item.fit ?? ""} name={item.name} color={look.color} size={pick.size} />
+                {shot && <Img src={shot} alt={`${item.name} สี ${look.color}`} className="absolute right-2 top-2 h-20 w-16 rounded border border-line bg-white object-cover" />}
+              </div>
+              <p className="mt-2 text-xs text-muted">
+                หุ่นจำลองวาดจากข้อมูลที่กรอก{pick.size ? ` ใส่ไซซ์ ${pick.size}` : ""} · สีและทรงโดยประมาณ ไม่แสดงลายสกรีน ดูลายจริงที่รูปมุมขวา
+                {!profile.height || !profile.weight ? " · * กรอกส่วนสูงและน้ำหนักให้หุ่นใกล้ตัวคุณขึ้น" : ""}
+              </p>
             </>
           ) : (
             <div className={`grid gap-3 ${photo ? "grid-cols-2" : ""}`}>
