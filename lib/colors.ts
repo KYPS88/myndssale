@@ -32,3 +32,8 @@ export function swatchBackground(color: string): string {
   if (parts.length >= 2) return `linear-gradient(135deg, ${parts[0]} 50%, ${parts[1]} 50%)`;
   return parts[0];
 }
+
+/** สีจริง (hex) ของแต่ละส่วนในชื่อสี เช่น "White/Black" → ["#ffffff", "#111111"]; ไม่รู้จัก → เทา */
+export function colorHexes(color: string): string[] {
+  return color.split("/").map((c) => one(c) ?? "#c7ccd1");
+}
