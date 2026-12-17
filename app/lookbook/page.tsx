@@ -1,0 +1,38 @@
+import type { Metadata } from "next";
+import { getAllProducts, sellable, toCard } from "@/lib/products";
+import { innovationOf } from "@/lib/innovations";
+import { Lookbook, type LookItem } from "@/components/store/Lookbook";
+
+export const metadata: Metadata = {
+  title: "Lookbook ลองชุด",
+  description: "กรอกส่วนสูง น้ำหนัก รูปร่าง และสีผิว แล้วดูไซซ์และสีเสื้อ Mynds ที่เหมาะกับคุณ จัดชุดเทียบกันได้ 3 ชุดก่อนตัดสินใจซื้อ",
+};
+
+// ไม่รวมของแถม/หมอน — Lookbook มีไว้ลองเสื้อผ้า
+const SKIP = new Set(["ของแถม", "หมอน"]);
+
+export default function LookbookPage() {
+  const items: LookItem[] = getAllProducts()
+    .filter((p) => !SKIP.has(p.category) && sellable(p).length > 0)
+    .map((p) => {
+      const c = toCard(p);
+      const vs = sellable(p);
+      const inn = innovationOf(p.technology);
+      return {
+        slug: p.slug,
+        name: p.name,
+        category: p.category,
+        gender: p.gender,
+        price: c.price,
+        compareAt: c.compareAt,
+        image: c.image,
+        tech: inn ? `${inn.tech} · ${inn.short}` : p.technology,
+        fit: p.fit,
+        material: p.material,
+        colors: c.colors,
+        sizes: c.sizes,
+        stock: vs.filter((v) => v.stock > 0).map((v) => `${v.color}|${v.size}`),
+      };
+    });
+  return <Lookbook items={items} />;
+}
