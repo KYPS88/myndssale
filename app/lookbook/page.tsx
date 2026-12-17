@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { getAllProducts, sellable, toCard } from "@/lib/products";
 import { innovationOf } from "@/lib/innovations";
 import { Lookbook, type LookItem } from "@/components/store/Lookbook";
+import { getSettings } from "@/lib/db";
+import { tryonConfig } from "@/lib/tryon";
 
 export const metadata: Metadata = {
   title: "Lookbook ลองชุด",
@@ -34,5 +36,5 @@ export default function LookbookPage() {
         stock: vs.filter((v) => v.stock > 0).map((v) => `${v.color}|${v.size}`),
       };
     });
-  return <Lookbook items={items} />;
+  return <Lookbook items={items} ai={tryonConfig(getSettings()).enabled} />;
 }

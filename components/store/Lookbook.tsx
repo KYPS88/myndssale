@@ -66,7 +66,7 @@ const num = (s: string) => {
   return Number.isFinite(n) && n > 0 ? n : null;
 };
 
-export function Lookbook({ items }: { items: LookItem[] }) {
+export function Lookbook({ items, ai = false }: { items: LookItem[]; ai?: boolean }) {
   const [profile, setProfile] = useState<FitProfile>({ gender: "MEN", shape: "regular", pref: "fitted", skin: null });
   const [looks, setLooks] = useState<Look[]>([]);
   const [current, setCurrent] = useState<Look | null>(null);
@@ -126,7 +126,7 @@ export function Lookbook({ items }: { items: LookItem[] }) {
       <div className="mt-8 grid gap-6 lg:grid-cols-[360px_1fr]">
         <ProfileForm profile={profile} set={set} onPhoto={setPhoto} hasPhoto={!!photo} />
         <div ref={stageRef} className="scroll-mt-48 sm:scroll-mt-40">
-          <Stage photo={photo} item={item} look={current} profile={profile} onColor={(c) => current && setCurrent({ ...current, color: c })} onAdd={addLook} full={looks.length >= MAX_LOOKS} added={!!current && looks.some((l) => l.slug === current.slug && l.color === current.color)} />
+          <Stage ai={ai} photo={photo} item={item} look={current} profile={profile} onColor={(c) => current && setCurrent({ ...current, color: c })} onAdd={addLook} full={looks.length >= MAX_LOOKS} added={!!current && looks.some((l) => l.slug === current.slug && l.color === current.color)} />
         </div>
       </div>
 
@@ -305,7 +305,8 @@ function ProfileForm({ profile, set, onPhoto, hasPhoto }: { profile: FitProfile;
   );
 }
 
-function Stage({ photo, item, look, profile, onColor, onAdd, full, added }: {
+function Stage({ ai, photo, item, look, profile, onColor, onAdd, full, added }: {
+  ai: boolean;
   photo: string | null;
   item: LookItem | undefined;
   look: Look | null;
@@ -435,6 +436,7 @@ function Stage({ photo, item, look, profile, onColor, onAdd, full, added }: {
             {inStock === false && <p className="mt-1 text-sale">สี {look.color} ไซซ์ {pick.size} หมดชั่วคราว</p>}
             <p className="mt-1 text-xs text-muted">มีไซซ์: {item.sizes.join(" · ")} · <Link className="underline" href="/size-guide">ดูตารางไซซ์</Link></p>
           </div>
+          {ai && <AiTryOn key={`${photo}|${item.slug}|${look.color}`} photo={photo} slug={item.slug} color={look.color} name={item.name} />}
           <div className="flex flex-wrap gap-2">
             <button type="button" className="btn-primary" disabled={full || added} onClick={() => onAdd(look)}>
               {added ? "อยู่ในชุดของฉันแล้ว" : full ? `ครบ ${MAX_LOOKS} ชุดแล้ว` : "เพิ่มเป็นชุดของฉัน"}
@@ -510,5 +512,116 @@ function CompareLooks({ looks, bySlug, profile, onDrop }: { looks: Look[]; bySlu
         </table>
       </div>
     </section>
+  );
+}
+
+/** ย่อรูปให้ด้านยาวไม่เกิน 1280px และแปลงเป็น JPEG ก่อนส่ง (รูปมือถือมักใหญ่หลาย MB) */
+async function shrink(url: string): Promise<string> {
+  const img = new Image();
+  img.src = url;
+  await img.decode();
+  const k = Math.min(1, 1280 / Math.max(img.naturalWidth, img.naturalHeight));
+  const c = document.createElement("canvas");
+  c.width = Math.round(img.naturalWidth * k);
+  c.height = Math.round(img.naturalHeight * k);
+  c.getContext("2d")!.drawImage(img, 0, 0, c.width, c.height);
+  return c.toDataURL("image/jpeg", 0.85);
+}
+
+type AiState =
+  | { s: "idle" }
+  | { s: "consent" }
+  | { s: "running"; since: number }
+  | { s: "done"; image: string }
+  | { s: "error"; msg: string };
+
+function AiTryOn({ photo, slug, color, name }: { photo: string | null; slug: string; color: string; name: string }) {
+  const [st, setSt] = useState<AiState>({ s: "idle" });
+  const [agree, setAgree] = useState(false);
+  const [left, setLeft] = useState<number | null>(null);
+  const alive = useRef(true);
+  useEffect(() => {
+    alive.current = true;
+    fetch("/api/tryon").then((r) => r.json()).then((j) => alive.current && setLeft(typeof j.left === "number" ? j.left : 0)).catch(() => {});
+    return () => {
+      alive.current = false;
+    };
+  }, []);
+
+  const run = async () => {
+    if (!photo) return;
+    setSt({ s: "running", since: Date.now() });
+    try {
+      const image = await shrink(photo);
+      const r = await fetch("/api/tryon", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ slug, color, image, consent: true }) });
+      const j = await r.json();
+      if (!r.ok || !j.id) throw new Error(j.error || "AI สร้างภาพไม่สำเร็จ");
+      setLeft(j.left);
+      const until = Date.now() + 120_000;
+      while (alive.current && Date.now() < until) {
+        await new Promise((ok) => setTimeout(ok, 2500));
+        const s = await fetch(`/api/tryon/${encodeURIComponent(j.id)}`, { cache: "no-store" }).then((x) => x.json());
+        if (s.status === "done") return alive.current && setSt({ s: "done", image: s.image });
+        if (s.status === "failed") throw new Error(s.error);
+      }
+      if (alive.current) throw new Error("AI ใช้เวลานานเกินไป ลองใหม่อีกครั้ง");
+    } catch (e) {
+      if (alive.current) setSt({ s: "error", msg: e instanceof Error ? e.message : "AI สร้างภาพไม่สำเร็จ" });
+    }
+  };
+
+  if (!photo) {
+    return <p className="rounded-lg border border-dashed border-brand/40 p-3 text-sm text-muted">✨ ใส่รูปของคุณด้านซ้าย แล้วให้ AI สวมเสื้อตัวนี้ลงบนรูปให้ดู</p>;
+  }
+  return (
+    <div className="space-y-3 rounded-lg border border-brand/30 bg-ice-light/50 p-3 text-sm">
+      {st.s === "idle" && (
+        <div className="flex flex-wrap items-center gap-2">
+          <button type="button" className="btn-ice" disabled={left === 0} onClick={() => setSt({ s: "consent" })}>✨ ให้ AI ลองเสื้อให้</button>
+          <span className="text-xs text-muted">{left === null ? "" : left > 0 ? `ฟรี เหลือ ${left} ครั้งวันนี้` : "ใช้ครบสิทธิ์วันนี้แล้ว"}</span>
+        </div>
+      )}
+      {st.s === "consent" && (
+        <div className="space-y-2">
+          <p className="font-medium">ก่อนให้ AI ลองเสื้อ</p>
+          <ul className="list-disc space-y-1 pl-5 text-xs leading-5 text-muted">
+            <li>รูปของคุณจะถูกส่งไปยัง FASHN ผู้ให้บริการ AI ในต่างประเทศ เพื่อสร้างภาพนี้ครั้งเดียว</li>
+            <li>FASHN ลบรูปของคุณเมื่อสร้างภาพเสร็จ (ไม่เกิน 1 วัน) และไม่นำไปฝึก AI · ภาพผลลัพธ์หายไปใน 60 นาที</li>
+            <li>Mynds ไม่เก็บรูปของคุณ · ใช้รูปของตัวเองหรือรูปที่ได้รับอนุญาตเท่านั้น</li>
+            <li>ภาพจาก AI เป็นภาพจำลอง สี ทรง และขนาดอาจต่างจากของจริง</li>
+          </ul>
+          <label className="flex items-start gap-2 text-xs">
+            <input type="checkbox" className="mt-0.5" checked={agree} onChange={(e) => setAgree(e.target.checked)} />
+            <span>ฉันยินยอมให้ส่งรูปไปประมวลผลตามที่แจ้งไว้ (อ่าน <Link href="/policies/privacy" className="underline">นโยบายความเป็นส่วนตัว</Link>)</span>
+          </label>
+          <div className="flex gap-2">
+            <button type="button" className="btn-ice" disabled={!agree} onClick={run}>ยืนยัน ลองเสื้อ</button>
+            <button type="button" className="btn-outline" onClick={() => setSt({ s: "idle" })}>ยกเลิก</button>
+          </div>
+        </div>
+      )}
+      {st.s === "running" && (
+        <p role="status" className="flex items-center gap-2">
+          <span className="h-4 w-4 animate-spin rounded-full border-2 border-brand border-t-transparent" />
+          AI กำลังสวมเสื้อให้… ประมาณ 10–30 วินาที
+        </p>
+      )}
+      {st.s === "done" && (
+        <div className="space-y-2">
+          <img src={st.image} alt={`ภาพจำลองจาก AI: คุณใส่ ${name} สี ${color}`} className="w-full rounded-md" />
+          <p className="text-xs text-muted">ภาพจำลองจาก AI สีและทรงอาจต่างจากของจริง · ภาพนี้จะหายไปเมื่อปิดหน้า</p>
+          <div className="flex flex-wrap gap-2">
+            <a className="btn-outline" href={st.image} download={`mynds-${slug}.jpg`}>บันทึกภาพ</a>
+            {left !== 0 && <button type="button" className="btn-outline" onClick={() => setSt({ s: "consent" })}>ลองใหม่</button>}
+          </div>
+        </div>
+      )}
+      {st.s === "error" && (
+        <div className="space-y-2">
+          <p role="alert" className="text-sale">{st.msg}</p>
+          <button type="button" className="btn-outline" onClick={() => setSt({ s: "idle" })}>ตกลง</button>
+        </div>
+      )}
+    </div>
   );
 }
