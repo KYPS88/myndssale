@@ -11,14 +11,19 @@ import { SOLD_OUT_IMG, SoldOutOverlay } from "./SoldOut";
 import { Img } from "@/components/Img";
 import { sendEvent } from "./SiteTracker";
 import { Stars } from "@/components/store/Stars";
+import { useLang, useT } from "./LangProvider";
+import { makeT, productName } from "@/lib/i18n";
 
 type V = { id: number; sku: string; color: string; size: string; price: number; compare_at: number | null; stock: number; image: string | null };
-type P = { slug: string; sku: string; name: string; images: string[]; variants: V[]; sizes: string[]; rating?: number | null; reviewCount?: number };
+type P = { slug: string; sku: string; name: string; nameEn?: string | null; category?: string; images: string[]; variants: V[]; sizes: string[]; rating?: number | null; reviewCount?: number };
 
 const LOW_STOCK = 5;
 
 export function ProductDetail({ p, lineUrl, lineQr, webOrder = true, initialColor }: { p: P; lineUrl: string; lineQr?: string; webOrder?: boolean; initialColor?: string }) {
   const { add } = useCart();
+  const lang = useLang();
+  const t = makeT(lang);
+  const name = productName(lang, p.name, p.nameEn);
   const colors = useMemo(() => [...new Set(p.variants.map((v) => v.color))], [p.variants]);
   const defaultColor = useMemo(() => {
     if (initialColor && colors.includes(initialColor)) return initialColor;
@@ -53,7 +58,7 @@ export function ProductDetail({ p, lineUrl, lineQr, webOrder = true, initialColo
 
   const onAdd = () => {
     if (!variant) {
-      setError("กรุณาเลือกไซซ์");
+      setError(t("กรุณาเลือกไซซ์"));
       return;
     }
     if (variant.stock <= 0) return;
@@ -67,10 +72,10 @@ export function ProductDetail({ p, lineUrl, lineQr, webOrder = true, initialColo
   // สั่งซื้อทาง LINE: คัดลอกรายละเอียดให้ลูกค้าวางในแชท แล้วเปิด LINE
   const orderText = () =>
     [
-      "สนใจสั่งซื้อค่ะ/ครับ",
+      t("สนใจสั่งซื้อค่ะ/ครับ"),
       p.name,
-      `สี: ${color} · ไซซ์: ${size ?? "ยังไม่เลือก"} · จำนวน: ${qty}`,
-      `รหัส: ${variant?.sku ?? p.sku}`,
+      `${t("สี")}: ${color} · ${t("ไซซ์")}: ${size ?? t("ยังไม่เลือก")} · ${t("จำนวน")}: ${qty}`,
+      `${t("รหัส")}: ${variant?.sku ?? p.sku}`,
       typeof location !== "undefined" ? location.href : "",
     ].filter(Boolean).join("\n");
   const onLineOrder = (e: React.MouseEvent) => {
@@ -89,14 +94,14 @@ export function ProductDetail({ p, lineUrl, lineQr, webOrder = true, initialColo
     <div className="grid gap-8 md:grid-cols-2 lg:gap-14">
       <div className="min-w-0 md:sticky md:top-24 md:self-start">
         <div className="relative aspect-[4/5] overflow-hidden bg-soft">
-          <Img src={main} alt={`${p.name} สี ${color}`} className={`h-full w-full object-cover transition ${colorSoldOut ? SOLD_OUT_IMG : ""}`} />
+          <Img src={main} alt={`${name} ${t("สี")} ${color}`} className={`h-full w-full object-cover transition ${colorSoldOut ? SOLD_OUT_IMG : ""}`} />
           {colorSoldOut && <SoldOutOverlay large />}
           <WishlistButton slug={p.slug} className="absolute right-3 top-3" />
         </div>
         {gallery.length > 1 && (
           <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
             {gallery.map((u, i) => (
-              <button key={u} onClick={() => setImgIndex(i)} className={`h-20 w-16 shrink-0 overflow-hidden rounded-lg border-2 ${i === imgIndex ? "border-brand" : "border-transparent"}`} aria-label={`รูปที่ ${i + 1}`}>
+              <button key={u} onClick={() => setImgIndex(i)} className={`h-20 w-16 shrink-0 overflow-hidden rounded-lg border-2 ${i === imgIndex ? "border-brand" : "border-transparent"}`} aria-label={t("รูปที่ {n}", { n: i + 1 })}>
                 <Img src={u} alt="" loading="lazy" className="h-full w-full object-cover" />
               </button>
             ))}
@@ -106,12 +111,12 @@ export function ProductDetail({ p, lineUrl, lineQr, webOrder = true, initialColo
 
       <div className="min-w-0 space-y-6">
         <div>
-          <h1 className="page-title">{p.name}</h1>
+          <h1 className="page-title">{name}</h1>
           <p className="mt-1 text-xs text-muted">SKU: {variant?.sku ?? p.sku}</p>
           {p.reviewCount ? (
             <a href="#reviews" className="rv-link mt-1">
               <Stars score={p.rating ?? 0} />
-              <span className="text-sm">{`${p.rating?.toFixed(1)} · ${p.reviewCount} รีวิว`}</span>
+              <span className="text-sm">{t("{r} · {n} รีวิว", { r: p.rating?.toFixed(1) ?? "", n: p.reviewCount })}</span>
             </a>
           ) : null}
           <div className="mt-3 flex items-baseline gap-3">
@@ -120,7 +125,7 @@ export function ProductDetail({ p, lineUrl, lineQr, webOrder = true, initialColo
               <>
                 <s className="text-muted">฿{display.compare_at.toLocaleString("th-TH")}</s>
                 <span className="rounded-full bg-sale/10 px-2 py-0.5 text-xs font-semibold text-sale">
-                  ประหยัด {Math.round((1 - display.price / display.compare_at) * 100)}%
+                  {t("ประหยัด {n}%", { n: Math.round((1 - display.price / display.compare_at) * 100) })}
                 </span>
               </>
             ) : null}
@@ -128,7 +133,7 @@ export function ProductDetail({ p, lineUrl, lineQr, webOrder = true, initialColo
         </div>
 
         <div>
-          <p className="mb-2 text-sm">สี: <b>{color}</b></p>
+          <p className="mb-2 text-sm">{t("สี:")} <b>{color}</b></p>
           <div className="flex flex-wrap gap-2">
             {colors.map((c) => {
               const soldOut = p.variants.filter((v) => v.color === c).every((v) => v.stock <= 0);
@@ -136,7 +141,7 @@ export function ProductDetail({ p, lineUrl, lineQr, webOrder = true, initialColo
                 <button key={c} type="button" title={c} aria-pressed={c === color} onClick={() => { setColor(c); setSize(null); setQty(1); }}
                   className={`relative h-10 w-10 rounded-full border ${c === color ? "ring-2 ring-brand ring-offset-2" : "border-black/10"} ${soldOut ? "opacity-40" : ""}`}
                   style={{ background: swatchBackground(c) }}>
-                  <span className="sr-only">{c}{soldOut ? " (หมด)" : ""}</span>
+                  <span className="sr-only">{c}{soldOut ? ` (${t("หมด")})` : ""}</span>
                 </button>
               );
             })}
@@ -145,8 +150,8 @@ export function ProductDetail({ p, lineUrl, lineQr, webOrder = true, initialColo
 
         <div>
           <div className="mb-2 flex items-center justify-between text-sm">
-            <span>ไซซ์: <b>{size ?? "-"}</b></span>
-            <Link href="/size-guide" className="text-ice underline">ตารางไซซ์</Link>
+            <span>{t("ไซซ์:")} <b>{size ?? "-"}</b></span>
+            <Link href="/size-guide" className="text-ice underline">{t("ตารางไซซ์")}</Link>
           </div>
           <div className="flex flex-wrap gap-2">
             {p.sizes.map((s) => {
@@ -162,10 +167,10 @@ export function ProductDetail({ p, lineUrl, lineQr, webOrder = true, initialColo
           </div>
           {variant && variant.stock > 0 && (
             <p className={`mt-2 text-sm ${variant.stock <= LOW_STOCK ? "font-medium text-sale" : "text-muted"}`}>
-              {variant.stock <= LOW_STOCK ? `เหลือเพียง ${variant.stock} ชิ้น` : `มีสินค้า ${variant.stock.toLocaleString("th-TH")} ชิ้น`}
+              {variant.stock <= LOW_STOCK ? t("เหลือเพียง {n} ชิ้น", { n: variant.stock }) : t("มีสินค้า {n} ชิ้น", { n: variant.stock.toLocaleString("th-TH") })}
             </p>
           )}
-          {colorSoldOut && <p className="mt-2 text-sm text-muted">สี {color} หมดสต็อกทุกไซซ์ — รอสินค้าเข้าเร็ว ๆ นี้ หรือเลือกสีอื่น</p>}
+          {colorSoldOut && <p className="mt-2 text-sm text-muted">{t("สี {color} หมดสต็อกทุกไซซ์ — รอสินค้าเข้าเร็ว ๆ นี้ หรือเลือกสีอื่น", { color })}</p>}
           {error && <p className="mt-2 text-sm text-sale" role="alert">{error}</p>}
         </div>
 
@@ -173,30 +178,30 @@ export function ProductDetail({ p, lineUrl, lineQr, webOrder = true, initialColo
           <QtyStepper value={qty} max={variant?.stock ?? 1} onChange={setQty} />
           {webOrder || colorSoldOut ? (
             <button className="btn-primary flex-1 py-3 text-base" onClick={onAdd} disabled={colorSoldOut || (!!variant && variant.stock <= 0)}>
-              {colorSoldOut ? "สินค้าหมดสต็อก" : "เพิ่มลงตะกร้า"}
+              {colorSoldOut ? t("สินค้าหมดสต็อก") : t("เพิ่มลงตะกร้า")}
             </button>
           ) : (
             <a href={lineUrl} target="_blank" rel="noopener" data-line="order" onClick={onLineOrder}
               className="btn flex-1 bg-[#06c755] py-3 text-base text-white hover:opacity-90">
-              สั่งซื้อทาง LINE
+              {t("สั่งซื้อทาง LINE")}
             </a>
           )}
         </div>
         {!webOrder && (
           <p className="-mt-3 text-sm text-muted" role="status">
             {copied
-              ? "✓ คัดลอกรายละเอียดสินค้าแล้ว — วางในแชท LINE เพื่อสั่งซื้อได้เลย"
-              : "เลือกสี ไซซ์ และจำนวน แล้วกดสั่งซื้อ แอดมินจะยืนยันยอดและค่าส่งให้ในแชท"}
+              ? t("✓ คัดลอกรายละเอียดสินค้าแล้ว — วางในแชท LINE เพื่อสั่งซื้อได้เลย")
+              : t("เลือกสี ไซซ์ และจำนวน แล้วกดสั่งซื้อ แอดมินจะยืนยันยอดและค่าส่งให้ในแชท")}
           </p>
         )}
         {!webOrder && lineQr && (
           <div className="hidden items-center gap-4 rounded-lg border border-line p-4 md:flex">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={lineQr} alt="QR Code แอดไลน์ Mynds" width={112} height={112} className="h-28 w-28" />
+            <img src={lineQr} alt={t("QR Code แอดไลน์ Mynds")} width={112} height={112} className="h-28 w-28" />
             <p className="text-sm">
-              <b>สแกนเพื่อแอดไลน์</b>
+              <b>{t("สแกนเพื่อแอดไลน์")}</b>
               <br />
-              สั่งซื้อหรือสอบถามแอดมินได้ทันที
+              {t("สั่งซื้อหรือสอบถามแอดมินได้ทันที")}
             </p>
           </div>
         )}
@@ -204,7 +209,7 @@ export function ProductDetail({ p, lineUrl, lineQr, webOrder = true, initialColo
         {forColor.some((v) => v.stock <= 0) && <RestockForm variants={forColor.filter((v) => v.stock <= 0)} />}
 
         <a href={lineUrl} data-line="product-chat" target="_blank" rel="noopener" className="block rounded-lg bg-soft p-4 text-sm">
-          💬 สอบถามไซซ์หรือสั่งซื้อจำนวนมาก ทักแอดมินทาง <b className="text-[#06a648]">LINE</b>
+          💬 {t("สอบถามไซซ์หรือสั่งซื้อจำนวนมาก ทักแอดมินทาง")} <b className="text-[#06a648]">LINE</b>
         </a>
       </div>
     </div>
@@ -215,23 +220,24 @@ function RestockForm({ variants }: { variants: V[] }) {
   const [variantId, setVariantId] = useState(variants[0]?.id);
   const [contact, setContact] = useState("");
   const [state, setState] = useState<"idle" | "sent" | "error">("idle");
+  const t = useT();
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     const res = await fetch("/api/restock", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ variantId, contact }) });
     setState(res.ok ? "sent" : "error");
   };
-  if (state === "sent") return <p className="rounded-lg bg-ice-light p-4 text-sm text-ice-dark">บันทึกแล้ว เราจะแจ้งคุณเมื่อสินค้ากลับมา</p>;
+  if (state === "sent") return <p className="rounded-lg bg-ice-light p-4 text-sm text-ice-dark">{t("บันทึกแล้ว เราจะแจ้งคุณเมื่อสินค้ากลับมา")}</p>;
   return (
     <form onSubmit={submit} className="space-y-2 rounded-lg border border-line p-4">
-      <p className="text-sm font-medium">แจ้งเตือนเมื่อสินค้ากลับมามีสต็อก</p>
+      <p className="text-sm font-medium">{t("แจ้งเตือนเมื่อสินค้ากลับมามีสต็อก")}</p>
       <div className="flex gap-2">
-        <select className="input w-24" value={variantId} onChange={(e) => setVariantId(Number(e.target.value))} aria-label="ไซซ์">
+        <select className="input w-24" value={variantId} onChange={(e) => setVariantId(Number(e.target.value))} aria-label={t("ไซซ์")}>
           {variants.map((v) => <option key={v.id} value={v.id}>{v.size}</option>)}
         </select>
-        <input className="input" required placeholder="อีเมล หรือ เบอร์โทร" value={contact} onChange={(e) => setContact(e.target.value)} />
-        <button className="btn-outline shrink-0">แจ้งฉัน</button>
+        <input className="input" required placeholder={t("อีเมล หรือ เบอร์โทร")} value={contact} onChange={(e) => setContact(e.target.value)} />
+        <button className="btn-outline shrink-0">{t("แจ้งฉัน")}</button>
       </div>
-      {state === "error" && <p className="text-xs text-sale">ไม่สำเร็จ กรุณาตรวจสอบข้อมูล</p>}
+      {state === "error" && <p className="text-xs text-sale">{t("ไม่สำเร็จ กรุณาตรวจสอบข้อมูล")}</p>}
     </form>
   );
 }

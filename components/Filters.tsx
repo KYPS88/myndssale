@@ -4,6 +4,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { swatchBackground } from "@/lib/colors";
 import { CloseIcon } from "./icons";
+import { useT } from "./LangProvider";
 
 type Facet = { value: string; count: number };
 type Facets = {
@@ -27,6 +28,7 @@ const SORTS = [
 const GENDER: Record<string, string> = { UNISEX: "Unisex", WOMEN: "ผู้หญิง", KIDS: "เด็ก" };
 
 export function Filters({ facets, total }: { facets: Facets; total: number }) {
+  const t = useT();
   const router = useRouter();
   const pathname = usePathname();
   const sp = useSearchParams();
@@ -81,19 +83,19 @@ export function Filters({ facets, total }: { facets: Facets; total: number }) {
   const Check = ({ k, f, label }: { k: string; f: Facet; label?: string }) => (
     <label className="flex cursor-pointer items-center gap-2 py-1 text-sm">
       <input type="checkbox" className="h-4 w-4 accent-ink" checked={values(k).includes(f.value)} onChange={() => toggle(k, f.value)} />
-      <span className="flex-1">{label ?? f.value}</span>
+      <span className="flex-1">{t(label ?? f.value)}</span>
       <span className="text-xs text-muted">{f.count}</span>
     </label>
   );
 
   const body = (
     <div className="space-y-6">
-      <Group title="หมวดหมู่">{facets.category.map((f) => <Check key={f.value} k="category" f={f} />)}</Group>
-      <Group title="กลุ่ม">{facets.gender.map((f) => <Check key={f.value} k="gender" f={f} label={GENDER[f.value] ?? f.value} />)}</Group>
+      <Group title={t("หมวดหมู่")}>{facets.category.map((f) => <Check key={f.value} k="category" f={f} />)}</Group>
+      <Group title={t("กลุ่ม")}>{facets.gender.map((f) => <Check key={f.value} k="gender" f={f} label={GENDER[f.value] ?? f.value} />)}</Group>
       {facets.collection.length > 0 && (
-        <Group title="คอลเลกชัน">{facets.collection.map((f) => <Check key={f.value} k="collection" f={f} />)}</Group>
+        <Group title={t("คอลเลกชัน")}>{facets.collection.map((f) => <Check key={f.value} k="collection" f={f} />)}</Group>
       )}
-      <Group title="ไซซ์">
+      <Group title={t("ไซซ์")}>
         <div className="flex flex-wrap gap-2">
           {facets.size.map((f) => {
             const on = values("size").includes(f.value);
@@ -106,7 +108,7 @@ export function Filters({ facets, total }: { facets: Facets; total: number }) {
           })}
         </div>
       </Group>
-      <Group title="สี">
+      <Group title={t("สี")}>
         <div className="flex flex-wrap gap-2">
           {facets.color.map((f) => {
             const on = values("color").includes(f.value);
@@ -120,25 +122,25 @@ export function Filters({ facets, total }: { facets: Facets; total: number }) {
           })}
         </div>
       </Group>
-      <Group title="ราคา (บาท)">
+      <Group title={t("ราคา (บาท)")}>
         <form onSubmit={applyPrice} className="flex items-center gap-2">
-          <input className="input py-2" inputMode="numeric" placeholder={String(facets.priceMin)} value={min} onChange={(e) => setMin(e.target.value.replace(/\D/g, ""))} aria-label="ราคาต่ำสุด" />
+          <input className="input py-2" inputMode="numeric" placeholder={String(facets.priceMin)} value={min} onChange={(e) => setMin(e.target.value.replace(/\D/g, ""))} aria-label={t("ราคาต่ำสุด")} />
           <span>–</span>
-          <input className="input py-2" inputMode="numeric" placeholder={String(facets.priceMax)} value={max} onChange={(e) => setMax(e.target.value.replace(/\D/g, ""))} aria-label="ราคาสูงสุด" />
-          <button className="btn-outline px-3 py-2">ตกลง</button>
+          <input className="input py-2" inputMode="numeric" placeholder={String(facets.priceMax)} value={max} onChange={(e) => setMax(e.target.value.replace(/\D/g, ""))} aria-label={t("ราคาสูงสุด")} />
+          <button className="btn-outline px-3 py-2">{t("ตกลง")}</button>
         </form>
       </Group>
-      <Group title="อื่น ๆ">
+      <Group title={t("อื่น ๆ")}>
         <label className="flex items-center gap-2 py-1 text-sm">
           <input type="checkbox" className="h-4 w-4 accent-ink" checked={sp.get("instock") === "1"} onChange={(e) => setFlag("instock", e.target.checked)} />
-          เฉพาะสินค้าที่มีสต็อก
+          {t("เฉพาะสินค้าที่มีสต็อก")}
         </label>
         <label className="flex items-center gap-2 py-1 text-sm">
           <input type="checkbox" className="h-4 w-4 accent-ink" checked={sp.get("sale") === "1"} onChange={(e) => setFlag("sale", e.target.checked)} />
-          สินค้าลดราคา
+          {t("สินค้าลดราคา")}
         </label>
       </Group>
-      {activeCount > 0 && <button onClick={clearAll} className="text-sm text-ice underline">ล้างตัวกรองทั้งหมด</button>}
+      {activeCount > 0 && <button onClick={clearAll} className="text-sm text-ice underline">{t("ล้างตัวกรองทั้งหมด")}</button>}
     </div>
   );
 
@@ -154,39 +156,39 @@ export function Filters({ facets, total }: { facets: Facets; total: number }) {
   return (
     <>
       <div className="bar sale-bar">
-        <div className="tags" aria-label="กลุ่มสินค้า">
+        <div className="tags" aria-label={t("กลุ่มสินค้า")}>
           {GENDER_TAGS.map(([g, label]) => (
             <button key={label} type="button" aria-pressed={g ? genderNow.length === 1 && genderNow[0] === g : genderNow.length === 0} onClick={() => pickGender(g)}>
-              {label}
+              {t(label)}
             </button>
           ))}
         </div>
         <div className="sale-tools">
           {facets.category.length > 1 && (
-            <select aria-label="ประเภทสินค้า" value={cats.length === 1 ? cats[0] : ""} onChange={(e) => setParam("category", e.target.value)}>
-              <option value="">{cats.length > 1 ? "หลายประเภท" : "ทุกประเภท"}</option>
-              {facets.category.map((f) => <option key={f.value} value={f.value}>{f.value}</option>)}
+            <select aria-label={t("ประเภทสินค้า")} value={cats.length === 1 ? cats[0] : ""} onChange={(e) => setParam("category", e.target.value)}>
+              <option value="">{cats.length > 1 ? t("หลายประเภท") : t("ทุกประเภท")}</option>
+              {facets.category.map((f) => <option key={f.value} value={f.value}>{t(f.value)}</option>)}
             </select>
           )}
-          <select aria-label="เรียงสินค้า" value={sp.get("sort") ?? "recommended"} onChange={(e) => setParam("sort", e.target.value === "recommended" ? "" : e.target.value)}>
-            {SORTS.map((s) => <option key={s.key} value={s.key}>{s.key === "recommended" ? "เรียงตามแนะนำ" : s.label}</option>)}
+          <select aria-label={t("เรียงสินค้า")} value={sp.get("sort") ?? "recommended"} onChange={(e) => setParam("sort", e.target.value === "recommended" ? "" : e.target.value)}>
+            {SORTS.map((s) => <option key={s.key} value={s.key}>{s.key === "recommended" ? t("เรียงตามแนะนำ") : t(s.label)}</option>)}
           </select>
           <button type="button" className="filter-open" onClick={() => setOpen(true)}>
-            ตัวกรอง{activeCount ? ` (${activeCount})` : ""}
+            {t("ตัวกรอง")}{activeCount ? ` (${activeCount})` : ""}
           </button>
         </div>
       </div>
       {open && (
-        <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label="ตัวกรอง">
+        <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label={t("ตัวกรอง")}>
           <div className="absolute inset-0 bg-black/40" onClick={() => setOpen(false)} />
           <div className="absolute inset-y-0 right-0 flex w-80 max-w-[90%] flex-col bg-white">
             <div className="flex items-center justify-between border-b border-line p-4">
-              <span className="font-semibold">ตัวกรอง</span>
-              <button onClick={() => setOpen(false)} aria-label="ปิด"><CloseIcon /></button>
+              <span className="font-semibold">{t("ตัวกรอง")}</span>
+              <button onClick={() => setOpen(false)} aria-label={t("ปิด")}><CloseIcon /></button>
             </div>
             <div className="flex-1 overflow-y-auto p-4">{body}</div>
             <div className="border-t border-line p-4">
-              <button className="btn-primary w-full" onClick={() => setOpen(false)}>ดู {total} สินค้า</button>
+              <button className="btn-primary w-full" onClick={() => setOpen(false)}>{t("ดู {n} สินค้า", { n: total })}</button>
             </div>
           </div>
         </div>

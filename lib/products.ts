@@ -48,6 +48,7 @@ export type ProductCard = {
   slug: string;
   sku: string;
   name: string;
+  nameEn: string | null;
   category: string;
   gender: string;
   collection: string | null;
@@ -135,6 +136,7 @@ export function toCard(p: Product): ProductCard {
     slug: p.slug,
     sku: p.sku,
     name: p.name,
+    nameEn: p.name_en,
     category: p.category,
     gender: p.gender,
     collection: p.collection,

@@ -12,6 +12,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ slug: s
     slug: p.slug,
     sku: p.sku,
     name: p.name,
+    nameEn: p.name_en,
     gender: p.gender,
     category: p.category,
     technology: p.technology,

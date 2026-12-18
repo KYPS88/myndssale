@@ -7,10 +7,13 @@ import type { MenuBase, StoreMenu } from "@/lib/store-menu";
 import { useCart } from "@/components/CartProvider";
 import { Icon } from "./Icon";
 import { MenuSpotlight } from "./MenuSpotlight";
+import { useT } from "@/components/LangProvider";
+import { LangSwitch } from "@/components/LangSwitch";
 
 const DESKTOP = "(min-width:806px)";
 
 function ShopMenu({ base }: { base: MenuBase }) {
+  const t = useT();
   return (
     <div className="catalog-panel" id={`shop-panel-${base.key}`}>
       <div className="catalog-layout">
@@ -20,31 +23,31 @@ function ShopMenu({ base }: { base: MenuBase }) {
             <Icon name="arrow" size={17} />
           </Link>
           <div className="catalog-group">
-            <h3>แนะนำ</h3>
+            <h3>{t("แนะนำ")}</h3>
             {base.maxSale > 0 && (
               <Link className="catalog-sale" href={base.saleHref}>
-                Sale <span>สูงสุด {base.maxSale}%</span>
+                Sale <span>{t("สูงสุด {n}%", { n: base.maxSale })}</span>
               </Link>
             )}
-            <Link href={base.newHref}>สินค้าใหม่ล่าสุด</Link>
-            <Link href={base.popularHref}>สินค้าขายดี</Link>
-            {base.ratedHref && <Link href={base.ratedHref}>คะแนนรีวิวสูงสุด</Link>}
+            <Link href={base.newHref}>{t("สินค้าใหม่ล่าสุด")}</Link>
+            <Link href={base.popularHref}>{t("สินค้าขายดี")}</Link>
+            {base.ratedHref && <Link href={base.ratedHref}>{t("คะแนนรีวิวสูงสุด")}</Link>}
           </div>
           <div className="catalog-group">
-            <h3>รู้จัก Mynds</h3>
-            <Link href="/#story">เรื่องราวของเรา</Link>
-            <Link href="/faq">ติดต่อเรา</Link>
+            <h3>{t("รู้จัก Mynds")}</h3>
+            <Link href="/#story">{t("เรื่องราวของเรา")}</Link>
+            <Link href="/faq">{t("ติดต่อเรา")}</Link>
           </div>
         </div>
         <div className="catalog-clothes">
           <div className="catalog-group">
-            <h3>เสื้อผ้า</h3>
+            <h3>{t("เสื้อผ้า")}</h3>
             {base.categories.map((l) => <Link key={l.href} href={l.href}>{l.label}</Link>)}
-            {base.key === "shop" && <Link href="/products?gender=KIDS">เสื้อผ้าเด็ก</Link>}
+            {base.key === "shop" && <Link href="/products?gender=KIDS">{t("เสื้อผ้าเด็ก")}</Link>}
           </div>
           {base.picks.length > 0 && (
             <div className="catalog-group">
-              <h3>รุ่นเด่น</h3>
+              <h3>{t("รุ่นเด่น")}</h3>
               {base.picks.map((l) => <Link key={l.href} href={l.href}>{l.label}</Link>)}
             </div>
           )}
@@ -52,18 +55,18 @@ function ShopMenu({ base }: { base: MenuBase }) {
         <div className="catalog-lifestyle">
           {base.collections.length > 0 && (
             <div className="catalog-group">
-              <h3>คอลเลกชัน</h3>
+              <h3>{t("คอลเลกชัน")}</h3>
               {base.collections.map((l) => <Link key={l.href} href={l.href}>{l.label}</Link>)}
             </div>
           )}
           <div className="catalog-group">
-            <h3>เลือกตามราคา</h3>
+            <h3>{t("เลือกตามราคา")}</h3>
             {base.budgets.map((l) => <Link key={l.href} href={l.href}>{l.label}</Link>)}
           </div>
         </div>
         <div className="catalog-tech">
           <div className="catalog-group">
-            <h3>นวัตกรรม</h3>
+            <h3>{t("นวัตกรรม")}</h3>
             {base.innovations.map((i) => (
               <Link key={i.slug} href={i.href}>
                 <Icon name={i.icon} size={20} />
@@ -72,7 +75,7 @@ function ShopMenu({ base }: { base: MenuBase }) {
             ))}
           </div>
           <Link className="catalog-read" href="/innovations">
-            รู้จักนวัตกรรมทั้งหมด
+            {t("รู้จักนวัตกรรมทั้งหมด")}
             <Icon name="arrow" size={15} />
           </Link>
         </div>
@@ -86,13 +89,14 @@ function SaleDropdown({ limits }: { limits: number[] }) {
   const path = usePathname();
   const sp = useSearchParams();
   const current = path === "/sale" ? Number(sp.get("upto")) || limits[0] : null;
+  const t = useT();
   return (
-    <div className="sale-drop" id="shop-panel-sale" aria-label="เลือกส่วนลด" role="group">
-      <p>เลือกส่วนลด</p>
+    <div className="sale-drop" id="shop-panel-sale" aria-label={t("เลือกส่วนลด")} role="group">
+      <p>{t("เลือกส่วนลด")}</p>
       {limits.map((n, i) => (
         <Link href={i === 0 ? "/sale" : `/sale?upto=${n}`} key={n} aria-current={n === current ? "page" : undefined}>
           <span>
-            ลดสูงสุด <strong>{n}%</strong>
+            {t("ลดสูงสุด")} <strong>{n}%</strong>
           </span>
           <Icon name={n === current ? "check" : "right"} size={16} />
         </Link>
@@ -103,8 +107,9 @@ function SaleDropdown({ limits }: { limits: number[] }) {
 
 function CartButton() {
   const { count, setDrawerOpen } = useCart();
+  const t = useT();
   return (
-    <button aria-label={`ตะกร้า ${count} ชิ้น`} onClick={() => setDrawerOpen(true)}>
+    <button aria-label={t("ตะกร้า {n} ชิ้น", { n: count })} onClick={() => setDrawerOpen(true)}>
       <Icon name="bag" size={23} />
       {count > 0 && <span className="amount">{count}</span>}
     </button>
@@ -114,6 +119,7 @@ function CartButton() {
 export function StoreHeader({ menu, webOrder, lineUrl }: { menu: StoreMenu; webOrder: boolean; lineUrl: string }) {
   const path = usePathname();
   const router = useRouter();
+  const t = useT();
   const [mobile, setMobile] = useState(false);
   const [panel, show] = useState("");
   const header = useRef<HTMLElement>(null);
@@ -186,13 +192,13 @@ export function StoreHeader({ menu, webOrder, lineUrl }: { menu: StoreMenu; webO
           }}
         />
       )}
-      <button aria-label={mobile ? "ปิดเมนู" : "เปิดเมนู"} className="openMenu" aria-expanded={mobile} aria-controls="main-menu" onClick={() => (mobile ? close() : setMobile(true))}>
+      <button aria-label={mobile ? t("ปิดเมนู") : t("เปิดเมนู")} className="openMenu" aria-expanded={mobile} aria-controls="main-menu" onClick={() => (mobile ? close() : setMobile(true))}>
         <Icon name={mobile ? "close" : "menu"} size={23} />
       </button>
-      <Link href="/" className="brand" aria-label="Mynds หน้าหลัก" onPointerEnter={(e) => hover(e, "")}>
+      <Link href="/" className="brand" aria-label={t("Mynds หน้าหลัก")} onPointerEnter={(e) => hover(e, "")}>
         <img src="/brand/mynds-logo.png" alt="Mynds มีมายด์ไม่มีร้อน" width={620} height={242} />
       </Link>
-      <nav id="main-menu" aria-label="เมนูหลัก" className={mobile ? "show" : ""} onPointerEnter={clear}>
+      <nav id="main-menu" aria-label={t("เมนูหลัก")} className={mobile ? "show" : ""} onPointerEnter={clear}>
         {shopTabs.map((b) => {
           const expanded = panel === b.key;
           return (
@@ -213,13 +219,13 @@ export function StoreHeader({ menu, webOrder, lineUrl }: { menu: StoreMenu; webO
           );
         })}
         <Link className="top-link" href="/innovations" aria-current={current("/innovations")} onPointerEnter={(e) => hover(e, "")} onPointerLeave={clear}>
-          นวัตกรรมของเรา
+          {t("นวัตกรรมของเรา")}
         </Link>
         <Link className="top-link" href="/lookbook" aria-current={current("/lookbook")} onPointerEnter={(e) => hover(e, "")} onPointerLeave={clear}>
-          Lookbook ลองชุด
+          {t("Lookbook ลองชุด")}
         </Link>
         <Link className="top-link" href="/#story" onPointerEnter={(e) => hover(e, "")} onPointerLeave={clear}>
-          เกี่ยวกับ Mynds
+          {t("เกี่ยวกับ Mynds")}
         </Link>
         {menu.saleLimits.length > 0 && (
           <div className="catalog-entry sale-entry">
@@ -245,31 +251,33 @@ export function StoreHeader({ menu, webOrder, lineUrl }: { menu: StoreMenu; webO
             )}
           </div>
         )}
+        <LangSwitch className="lang-mobile" />
       </nav>
       <div className="actions" onPointerEnter={clear}>
+        <LangSwitch className="lang-desk" />
         <button
           className="mast-search"
-          aria-label="ค้นหาสินค้า"
+          aria-label={t("ค้นหาสินค้า")}
           onClick={() => {
             close();
             router.push("/search");
           }}
         >
           <Icon name="search" size={22} />
-          <span>ค้นหา</span>
+          <span>{t("ค้นหา")}</span>
         </button>
-        <Link className="member-trigger" href="/track" aria-label="ติดตามคำสั่งซื้อ" title="ติดตามคำสั่งซื้อ">
+        <Link className="member-trigger" href="/track" aria-label={t("ติดตามคำสั่งซื้อ")} title={t("ติดตามคำสั่งซื้อ")}>
           <Icon name="member" size={22} />
         </Link>
         {webOrder ? (
           <CartButton />
         ) : (
-          <Link href="/cart" aria-label="ตะกร้า — สั่งซื้อทาง LINE" title={`สั่งซื้อทาง LINE (${lineUrl.replace("https://", "")})`}>
+          <Link href="/cart" aria-label={t("ตะกร้า — สั่งซื้อทาง LINE")} title={`${t("สั่งซื้อทาง LINE")} (${lineUrl.replace("https://", "")})`}>
             <Icon name="bag" size={23} />
           </Link>
         )}
         {panel && !mobile && (
-          <button className="catalog-close" aria-label="ปิดเมนู" onClick={close}>
+          <button className="catalog-close" aria-label={t("ปิดเมนู")} onClick={close}>
             <Icon name="close" size={24} />
           </button>
         )}

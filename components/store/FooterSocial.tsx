@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { site } from "@/lib/site";
 import { Icon, LineMark } from "./Icon";
+import { useT } from "@/components/LangProvider";
 
 const ICONS: Record<string, React.ReactNode> = {
   Facebook: (
@@ -46,6 +47,7 @@ const ICONS: Record<string, React.ReactNode> = {
 };
 
 export function FooterSocial() {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -75,7 +77,7 @@ export function FooterSocial() {
         Social Media
         <Icon name="right" size={16} />
       </button>
-      <nav className="social-links" id="footer-networks" aria-label="ช่องทางโซเชียลของ Mynds" hidden={!open}>
+      <nav className="social-links" id="footer-networks" aria-label={t("ช่องทางโซเชียลของ Mynds")} hidden={!open}>
         {site.social.map(({ name, href }) => (
           <a key={name} className={`social-${name.toLowerCase()}`} href={href} target="_blank" rel="noopener noreferrer" data-line={name === "LINE" ? "footer" : undefined} onClick={() => setOpen(false)}>
             {ICONS[name]}

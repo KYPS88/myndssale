@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { HeartIcon } from "./icons";
+import { useT } from "./LangProvider";
 
 const KEY = "mynds_wishlist_v1";
 const EVT = "mynds-wishlist";
@@ -41,6 +42,7 @@ export function useWishlist() {
 }
 
 export function WishlistButton({ slug, className = "" }: { slug: string; className?: string }) {
+  const t = useT();
   const { has, toggle } = useWishlist();
   const on = has(slug);
   return (
@@ -52,7 +54,7 @@ export function WishlistButton({ slug, className = "" }: { slug: string; classNa
       }}
       className={`grid h-9 w-9 place-items-center rounded-full bg-white/90 shadow-sm ${on ? "text-sale" : "text-ink"} ${className}`}
       aria-pressed={on}
-      aria-label={on ? "เอาออกจากรายการที่ชอบ" : "เพิ่มในรายการที่ชอบ"}
+      aria-label={on ? t("เอาออกจากรายการที่ชอบ") : t("เพิ่มในรายการที่ชอบ")}
     >
       <HeartIcon className="h-4 w-4" filled={on} />
     </button>
