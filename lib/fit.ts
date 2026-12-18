@@ -57,7 +57,8 @@ export function idealSize(p: FitProfile): string | null {
   return ADULT[Math.max(0, Math.min(ADULT.length - 1, i))];
 }
 
-export type SizePick = { size: string | null; exact: boolean; note: string };
+/** note เป็นข้อความไทยที่มี {ตัวแปร} — หน้าเว็บแปลด้วย t(note, vars) */
+export type SizePick = { size: string | null; exact: boolean; note: string; vars?: Record<string, string> };
 
 /** เลือกไซซ์ที่สินค้านี้มีจริง ใกล้กับไซซ์ในอุดมคติที่สุด (ถ้าไม่มีตรง เลือกใหญ่กว่าก่อน) */
 export function pickSize(p: FitProfile, available: string[]): SizePick {
@@ -72,9 +73,9 @@ export function pickSize(p: FitProfile, available: string[]): SizePick {
   if (!scale.length) return { size: null, exact: false, note: isKidSize(want) ? "รุ่นนี้ไม่มีไซซ์เด็ก" : "รุ่นนี้มีเฉพาะไซซ์เด็ก" };
   const rank = (s: string) => (isKidSize(s) ? Number(s) : ADULT.indexOf(s));
   const bigger = scale.find((s) => rank(s) > rank(want));
-  if (bigger) return { size: bigger, exact: false, note: `ไซซ์ ${want} ไม่มีในรุ่นนี้ ใส่ ${bigger} (หลวมขึ้นเล็กน้อย)` };
+  if (bigger) return { size: bigger, exact: false, note: "ไซซ์ {want} ไม่มีในรุ่นนี้ ใส่ {size} (หลวมขึ้นเล็กน้อย)", vars: { want, size: bigger } };
   const top = scale[scale.length - 1];
-  return { size: top, exact: false, note: `รุ่นนี้ใหญ่สุด ${top} อาจคับสำหรับคุณ (แนะนำ ${want})` };
+  return { size: top, exact: false, note: "รุ่นนี้ใหญ่สุด {size} อาจคับสำหรับคุณ (แนะนำ {want})", vars: { want, size: top } };
 }
 
 export type ColorFamily = "dark" | "light" | "gray" | "earth" | "pastel" | "bright" | "jewel";

@@ -30,6 +30,7 @@ export default async function Settings({ searchParams }: { searchParams: Promise
           <F k="shipping_flat" label="ค่าส่งเหมาจ่าย (บาท)" />
           <F k="free_shipping_min" label="ส่งฟรีเมื่อยอดซื้อถึง (บาท)" hint="ใส่ 0 = ไม่มีส่งฟรี" />
           <F k="shipping_note" label="ข้อความระยะเวลาจัดส่ง / ตัดรอบ" />
+          <F k="shipping_note_en" label="ข้อความจัดส่ง ภาษาอังกฤษ (หน้าเว็บโหมด EN)" hint="เว้นว่างได้ — ถ้าข้อความไทยยังเป็นค่าตั้งต้น ระบบมีคำแปลให้แล้ว" />
           <F k="announcement" label="ข้อความแถบประกาศด้านบน" hint="เว้นว่างเพื่อซ่อน" />
         </div>
         <div className="card space-y-4 p-6">
@@ -67,6 +68,9 @@ export default async function Settings({ searchParams }: { searchParams: Promise
         <h2 className="font-semibold">ประวัติแบรนด์ (หน้า “ประวัติแบรนด์”)</h2>
         <p className="text-xs text-muted">เว้นบรรทัด = ย่อหน้าใหม่ · ขึ้นต้นบรรทัดด้วย “## ” = หัวข้อ · “- ” = รายการ · เว้นว่างทั้งช่องจะใช้ข้อความตั้งต้น</p>
         <textarea name="brand_story" defaultValue={s.brand_story} rows={12} className="input font-sans leading-7" placeholder="Mynds เริ่มต้นจาก..." />
+        <h3 className="pt-2 text-sm font-semibold">ภาษาอังกฤษ (หน้าเว็บโหมด EN)</h3>
+        <p className="text-xs text-muted">เว้นว่างจะใช้เรื่องราวภาษาอังกฤษตั้งต้น</p>
+        <textarea name="brand_story_en" defaultValue={s.brand_story_en} rows={8} className="input font-sans leading-7" placeholder="Mynds started with..." />
       </div>
     </form>
   );

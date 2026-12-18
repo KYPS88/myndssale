@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { useT } from "@/components/LangProvider";
 import { useRouter } from "next/navigation";
 import { compareHref, useCompare, type CompareItem } from "./Compare";
 import { Icon } from "./Icon";
@@ -24,12 +25,13 @@ export function CompareSync({ items }: { items: CompareItem[] }) {
 }
 
 export function CompareRemove({ slug, name, rest }: { slug: string; name: string; rest: string[] }) {
+  const t = useT();
   const router = useRouter();
   const c = useCompare();
   return (
     <button
       className="tray-remove"
-      aria-label={`นำ ${name} ออกจากตาราง`}
+      aria-label={t("นำ {name} ออกจากตาราง", { name })}
       onClick={() => {
         c.drop(slug);
         router.replace(compareHref(rest.map((s) => ({ slug: s }))));
@@ -41,6 +43,7 @@ export function CompareRemove({ slug, name, rest }: { slug: string; name: string
 }
 
 export function CompareClear() {
+  const t = useT();
   const router = useRouter();
   const c = useCompare();
   return (
@@ -50,7 +53,7 @@ export function CompareClear() {
         router.replace("/compare");
       }}
     >
-      ล้างทั้งหมด
+      {t("ล้างทั้งหมด")}
     </button>
   );
 }

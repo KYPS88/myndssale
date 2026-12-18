@@ -48,8 +48,8 @@ export function parseBody(body: string): Block[] {
 }
 
 /** "2026-10-19 08:00:00" (UTC จาก SQLite) → "19 ตุลาคม 2569" */
-export function thaiDate(s: string | null): string {
-  return s ? new Date(s.replace(" ", "T") + "Z").toLocaleDateString("th-TH", { dateStyle: "long", timeZone: "Asia/Bangkok" }) : "";
+export function thaiDate(s: string | null, lang: "th" | "en" = "th"): string {
+  return s ? new Date(s.replace(" ", "T") + "Z").toLocaleDateString(lang === "en" ? "en-GB" : "th-TH", { dateStyle: "long", timeZone: "Asia/Bangkok" }) : "";
 }
 
 export function slugify(input: string): string {

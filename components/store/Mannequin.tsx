@@ -1,6 +1,7 @@
 "use client";
 
 import { useId } from "react";
+import { useT } from "@/components/LangProvider";
 import { SKIN_SWATCH, type FitProfile } from "@/lib/fit";
 import { bodyFrom, garmentFor, isLight, shade, sizeSteps, type Garment } from "@/lib/mannequin";
 
@@ -21,6 +22,7 @@ export function Mannequin({ profile, category, fit, name, color, size }: {
   color: string;
   size: string | null;
 }) {
+  const t = useT();
   const uid = useId().replace(/:/g, "");
   const b = bodyFrom(profile);
   const g = garmentFor(category, fit, name, color);
@@ -192,7 +194,7 @@ export function Mannequin({ profile, category, fit, name, color, size }: {
     );
   });
 
-  const label = `หุ่นจำลอง สูง ${b.height} ซม. ใส่ ${name} สี ${color}${size ? ` ไซซ์ ${size}` : ""}`;
+  const label = t("หุ่นจำลอง สูง {h} ซม. ใส่ {name} สี {color}", { h: b.height, name, color }) + (size ? ` ${t("ไซซ์ {size}", { size })}` : "");
   return (
     <svg viewBox={`0 0 ${W} 420`} role="img" aria-label={label} className="mx-auto h-full max-h-[520px] w-full">
       <defs>
@@ -205,7 +207,7 @@ export function Mannequin({ profile, category, fit, name, color, size }: {
       <g stroke="#cbd5e1" strokeWidth={1}>
         <path d={`M22 ${f(top)}L22 ${GROUND}M17 ${f(top)}L27 ${f(top)}M17 ${GROUND}L27 ${GROUND}`} />
       </g>
-      <text x={30} y={f(top + 4)} fontSize={11} fill="#64748b">{b.height} ซม.{b.estimated ? " *" : ""}</text>
+      <text x={30} y={f(top + 4)} fontSize={11} fill="#64748b">{b.height} {t("ซม.")}{b.estimated ? " *" : ""}</text>
       <ellipse cx={cx} cy={GROUND + 2} rx={f(hp * 2.4)} ry={5} fill="#000" opacity={0.08} />
 
       {longHair && <path d={`M${f(cx - hw * 1.08)} ${f(headCy)}Q${f(cx - hw * 1.15)} ${f(sY + headH * 0.55)} ${f(cx - hw * 0.6)} ${f(sY + headH * 0.6)}L${f(cx + hw * 0.6)} ${f(sY + headH * 0.6)}Q${f(cx + hw * 1.15)} ${f(sY + headH * 0.55)} ${f(cx + hw * 1.08)} ${f(headCy)}Z`} fill={hairC} />}

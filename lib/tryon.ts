@@ -37,11 +37,12 @@ export function usage(db: DatabaseSync, day: string, visitor: string): { mine: n
   return { mine, today };
 }
 
-export type QuotaResult = { ok: true; left: number } | { ok: false; reason: string };
+/** reason เป็นข้อความไทย (คีย์แปลภาษา) + vars */
+export type QuotaResult = { ok: true; left: number } | { ok: false; reason: string; vars?: Record<string, number> };
 export function checkQuota(cfg: TryonConfig, u: { mine: number; today: number }): QuotaResult {
   if (!cfg.enabled) return { ok: false, reason: "ระบบ AI ลองเสื้อยังไม่เปิดใช้งาน" };
   if (u.today >= cfg.dailyCap) return { ok: false, reason: "วันนี้มีคนใช้ AI ลองเสื้อครบจำนวนแล้ว ลองใหม่พรุ่งนี้" };
-  if (u.mine >= cfg.perVisitor) return { ok: false, reason: `ใช้ AI ลองเสื้อครบ ${cfg.perVisitor} ครั้งของวันนี้แล้ว ลองใหม่พรุ่งนี้` };
+  if (u.mine >= cfg.perVisitor) return { ok: false, reason: "ใช้ AI ลองเสื้อครบ {n} ครั้งของวันนี้แล้ว ลองใหม่พรุ่งนี้", vars: { n: cfg.perVisitor } };
   return { ok: true, left: cfg.perVisitor - u.mine };
 }
 

@@ -14,8 +14,41 @@ export type Vars = Record<string, string | number>;
 
 /** แปลข้อความไทย → ภาษาที่เลือก, แทนค่า {name} ด้วย vars */
 export function translate(lang: Lang, th: string, vars?: Vars): string {
+  if (lang === "en" && !vars && !(th in EN)) return matchPattern(th) ?? th;
   const s = lang === "en" ? (EN[th] ?? th) : th;
-  return vars ? s.replace(/\{(\w+)\}/g, (m: string, k: string) => (k in vars ? String(vars[k]) : m)) : s;
+  return vars ? fill(s, vars) : s;
+}
+
+function fill(s: string, vars: Vars): string {
+  return s.replace(/\{(\w+)\}/g, (m: string, k: string) => (k in vars ? String(vars[k]) : m));
+}
+
+// ข้อความที่เติมค่ามาแล้ว (เช่น error จาก server "… เหลือเพียง 2 ชิ้น") — จับกับคีย์ที่มี {ตัวแปร}
+let patterns: { re: RegExp; names: string[]; en: string; fixed: number }[] | null = null;
+function matchPattern(th: string): string | null {
+  if (!/[\u0E00-\u0E7F]/.test(th)) return null;
+  patterns ??= Object.entries(EN)
+    .filter(([k]) => /\{\w+\}/.test(k))
+    .map(([k, en]) => {
+      const names: string[] = [];
+      const src = k
+        .split(/(\{\w+\})/)
+        .map((part) => {
+          const m = /^\{(\w+)\}$/.exec(part);
+          if (!m) return part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+          names.push(m[1]);
+          return "(.+?)";
+        })
+        .join("");
+      return { re: new RegExp(`^${src}$`), names, en, fixed: k.replace(/\{\w+\}/g, "").length };
+    })
+    // คีย์ที่มีข้อความคงที่ยาวกว่า (เฉพาะเจาะจงกว่า) ลองก่อน — กัน "{name} สี {color}" กลืนข้อความที่ยาวกว่า
+    .sort((a, b) => b.fixed - a.fixed);
+  for (const p of patterns) {
+    const m = p.re.exec(th);
+    if (m) return fill(p.en, Object.fromEntries(p.names.map((n, i) => [n, m[i + 1]])));
+  }
+  return null;
 }
 
 /** มีคำแปลสำหรับภาษานี้หรือไม่ (ใช้ซ่อนข้อความจากชีตที่ยังเป็นภาษาไทยในโหมด EN) */

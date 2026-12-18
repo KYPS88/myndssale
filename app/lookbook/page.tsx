@@ -4,16 +4,23 @@ import { innovationOf } from "@/lib/innovations";
 import { Lookbook, type LookItem } from "@/components/store/Lookbook";
 import { getSettings } from "@/lib/db";
 import { tryonConfig } from "@/lib/tryon";
+import { getLang, getT } from "@/lib/lang-server";
+import { makeT, productName } from "@/lib/i18n";
 
-export const metadata: Metadata = {
-  title: "Lookbook ลองชุด",
-  description: "กรอกส่วนสูง น้ำหนัก รูปร่าง และสีผิว แล้วดูไซซ์และสีเสื้อ Mynds ที่เหมาะกับคุณ จัดชุดเทียบกันได้ 3 ชุดก่อนตัดสินใจซื้อ",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT();
+  return {
+    title: t("Lookbook ลองชุด"),
+    description: t("กรอกส่วนสูง น้ำหนัก รูปร่าง และสีผิว แล้วดูไซซ์และสีเสื้อ Mynds ที่เหมาะกับคุณ จัดชุดเทียบกันได้ 3 ชุดก่อนตัดสินใจซื้อ"),
+  };
+}
 
 // ไม่รวมของแถม/หมอน — Lookbook มีไว้ลองเสื้อผ้า
 const SKIP = new Set(["ของแถม", "หมอน"]);
 
-export default function LookbookPage() {
+export default async function LookbookPage() {
+  const lang = await getLang();
+  const t = makeT(lang);
   const items: LookItem[] = getAllProducts()
     .filter((p) => !SKIP.has(p.category) && sellable(p).length > 0)
     .map((p) => {
@@ -22,13 +29,13 @@ export default function LookbookPage() {
       const inn = innovationOf(p.technology);
       return {
         slug: p.slug,
-        name: p.name,
+        name: productName(lang, p.name, p.name_en),
         category: p.category,
         gender: p.gender,
         price: c.price,
         compareAt: c.compareAt,
         image: c.image,
-        tech: inn ? `${inn.tech} · ${inn.short}` : p.technology,
+        tech: inn ? `${inn.tech} · ${t(inn.short)}` : p.technology,
         fit: p.fit,
         material: p.material,
         colors: c.colors,

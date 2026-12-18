@@ -115,7 +115,7 @@ export async function deleteCoupon(formData: FormData) {
   redirect("/admin/coupons");
 }
 
-const SETTING_KEYS = ["shipping_flat", "free_shipping_min", "cod_enabled", "cod_fee", "card_enabled", "bank_name", "bank_account_name", "bank_account_no", "promptpay_id", "shipping_note", "announcement", "brand_story", "web_order_enabled", "ga_id", "ai_tryon_enabled", "ai_tryon_per_visitor", "ai_tryon_daily_cap"];
+const SETTING_KEYS = ["shipping_flat", "free_shipping_min", "cod_enabled", "cod_fee", "card_enabled", "bank_name", "bank_account_name", "bank_account_no", "promptpay_id", "shipping_note", "shipping_note_en", "announcement", "brand_story", "brand_story_en", "web_order_enabled", "ga_id", "ai_tryon_enabled", "ai_tryon_per_visitor", "ai_tryon_daily_cap"];
 
 export async function saveSettings(formData: FormData) {
   await guard();
