@@ -16,19 +16,26 @@ type Params = { params: Promise<{ slug: string }>; searchParams?: Promise<Record
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const p = getProductBySlug((await params).slug);
-  if (!p) return { title: "Not found / ไม่พบสินค้า" };
+  const lang = await getLang();
+  const t = makeT(lang);
+  if (!p) return { title: t("ไม่พบสินค้า") };
   const vs = sellable(p);
+  const name = productName(lang, p.name, p.name_en);
   const min = Math.min(...vs.map((v) => v.price));
   const description =
-    p.seo_description ??
-    p.short_description ??
-    `${p.name} ราคาเริ่มต้น ฿${min.toLocaleString("th-TH")} มี ${new Set(vs.map((v) => v.color)).size} สี ไซซ์ ${[...new Set(vs.map((v) => v.size))].join(" ")} — Mynds เสื้อผ้าใส่สบายสำหรับอากาศร้อน`;
+    (lang === "th" ? p.seo_description ?? p.short_description : null) ??
+    t("{name} ราคาเริ่มต้น ฿{price} มี {colors} สี ไซซ์ {sizes} — Mynds เสื้อผ้าใส่สบายสำหรับอากาศร้อน", {
+      name,
+      price: min.toLocaleString("en-US"),
+      colors: new Set(vs.map((v) => v.color)).size,
+      sizes: [...new Set(vs.map((v) => v.size))].join(" "),
+    });
   const image = vs.find((v) => v.image)?.image ?? p.images[0];
   return {
-    title: p.seo_title ?? p.name,
+    title: (lang === "th" ? p.seo_title : null) ?? name,
     description,
     alternates: { canonical: `/products/${p.slug}` },
-    openGraph: { title: p.name, description, images: image ? [image] : [], type: "website" },
+    openGraph: { title: name, description, images: image ? [image] : [], type: "website" },
   };
 }
 
@@ -111,7 +118,7 @@ export default async function ProductPage({ params, searchParams }: Params) {
               {t("การจัดส่งและการเปลี่ยนสินค้า")} <span className="transition group-open:rotate-45">+</span>
             </summary>
             <p className="mt-2 text-sm leading-7 text-ink/80">
-              {t(settings.shipping_note)} <Link href="/policies/returns" className="text-ice underline">{t("อ่านนโยบายการเปลี่ยน/คืนสินค้า")}</Link>
+              {(lang === "en" && settings.shipping_note_en?.trim()) || t(settings.shipping_note)} <Link href="/policies/returns" className="text-ice underline">{t("อ่านนโยบายการเปลี่ยน/คืนสินค้า")}</Link>
             </p>
           </details>
         </div>

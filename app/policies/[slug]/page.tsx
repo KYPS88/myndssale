@@ -1,16 +1,17 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { POLICIES } from "@/lib/policies";
+import { policyFor } from "@/lib/policies";
+import { getLang, getT } from "@/lib/lang-server";
 
 type P = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: P): Promise<Metadata> {
-  const p = POLICIES[(await params).slug];
-  return { title: p?.title ?? "ไม่พบหน้า" };
+  const p = policyFor(await getLang(), (await params).slug);
+  return { title: p?.title ?? (await getT())("ไม่พบหน้า") };
 }
 
 export default async function PolicyPage({ params }: P) {
-  const p = POLICIES[(await params).slug];
+  const p = policyFor(await getLang(), (await params).slug);
   if (!p) notFound();
   return (
     <div className="container-x max-w-3xl py-12">

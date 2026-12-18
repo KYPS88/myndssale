@@ -14,19 +14,24 @@ import { Tracking } from "@/components/Tracking";
 import { SiteTracker } from "@/components/SiteTracker";
 import { normalizeGaId } from "@/lib/ga";
 import { getLang } from "@/lib/lang-server";
+import { makeT } from "@/lib/i18n";
 import { LangProvider } from "@/components/LangProvider";
 
-export const metadata: Metadata = {
+export async function generateMetadata(): Promise<Metadata> {
+  const lang = await getLang();
+  const t = makeT(lang);
+  return {
   metadataBase: new URL(site.url),
-  title: { default: `${site.name} — ${site.tagline} | เสื้อผ้าใส่สบาย ไม่ร้อน`, template: `%s | ${site.name}` },
+  title: { default: `${site.name} — ${site.tagline} | ${t("เสื้อผ้าใส่สบาย ไม่ร้อน")}`, template: `%s | ${site.name}` },
   description:
-    "Mynds (มายด์) แบรนด์เสื้อผ้าสำหรับอากาศร้อน ผ้า Ultra Cool เย็นตั้งแต่ครั้งแรกที่สัมผัส เสื้อยืด เสื้อโปโล แขนยาว ผู้ชาย ผู้หญิง เด็ก ไซซ์ XS–6XL",
+    t("Mynds (มายด์) แบรนด์เสื้อผ้าสำหรับอากาศร้อน ผ้า Ultra Cool เย็นตั้งแต่ครั้งแรกที่สัมผัส เสื้อยืด เสื้อโปโล แขนยาว ผู้ชาย ผู้หญิง เด็ก ไซซ์ XS–6XL"),
   icons: {
     icon: [{ url: "/brand/icon-32.png", sizes: "32x32" }, { url: "/brand/icon-512.png", sizes: "512x512" }],
     apple: "/brand/icon-180.png",
   },
-  openGraph: { siteName: site.name, locale: "th_TH", type: "website", images: ["/brand/og.png"] },
-};
+  openGraph: { siteName: site.name, locale: lang === "en" ? "en_US" : "th_TH", type: "website", images: ["/brand/og.png"] },
+  };
+}
 
 export const viewport: Viewport = { themeColor: "#ffffff", width: "device-width", initialScale: 1 };
 
