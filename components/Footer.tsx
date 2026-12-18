@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { site } from "@/lib/site";
 import { FooterSocial } from "@/components/store/FooterSocial";
+import { getT } from "@/lib/lang-server";
 
 const LINKS = [
   { href: "/size-guide", label: "วิธีเลือกไซซ์" },
@@ -14,28 +15,29 @@ const LINKS = [
 ];
 
 /** ท้ายเว็บตามไฟล์ Figma: โลโก้ · © · Social Media และแถวลิงก์นโยบาย/ข้อมูลบริษัท */
-export function Footer() {
+export async function Footer() {
+  const t = await getT();
   return (
     <>
       <footer>
-        <Link className="brand" href="/" aria-label="กลับหน้าหลัก">
+        <Link className="brand" href="/" aria-label={t("กลับหน้าหลัก")}>
           <img src="/brand/mynds-logo.png" alt="Mynds มีมายด์ไม่มีร้อน" width={620} height={242} />
         </Link>
         <small>
-          © {new Date().getFullYear()} {site.name} · สั่งซื้อและสอบถามทาง LINE {site.contact.lineId}
+          © {new Date().getFullYear()} {site.name} · {t("สั่งซื้อและสอบถามทาง LINE")} {site.contact.lineId}
         </small>
         <FooterSocial />
       </footer>
       <div className="legal">
-        <nav aria-label="ลิงก์ช่วยเหลือ">
+        <nav aria-label={t("ลิงก์ช่วยเหลือ")}>
           {LINKS.map((l) => (
             <Link key={l.href} href={l.href} className="hover:underline">
-              {l.label}
+              {t(l.label)}
             </Link>
           ))}
         </nav>
         <p className="mt-1">
-          {site.company.name} · เลขประจำตัวผู้เสียภาษี {site.company.taxId} · {site.company.address}
+          {site.company.name} · {t("เลขประจำตัวผู้เสียภาษี")} {site.company.taxId} · {site.company.address}
         </p>
       </div>
     </>

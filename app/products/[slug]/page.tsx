@@ -9,12 +9,14 @@ import { ProductDetail } from "@/components/ProductDetail";
 import { ProductCard } from "@/components/ProductCard";
 import { Reviews } from "@/components/store/Reviews";
 import { Img } from "@/components/Img";
+import { getLang } from "@/lib/lang-server";
+import { makeT, productName } from "@/lib/i18n";
 
 type Params = { params: Promise<{ slug: string }>; searchParams?: Promise<Record<string, string | string[] | undefined>> };
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const p = getProductBySlug((await params).slug);
-  if (!p) return { title: "ไม่พบสินค้า" };
+  if (!p) return { title: "Not found / ไม่พบสินค้า" };
   const vs = sellable(p);
   const min = Math.min(...vs.map((v) => v.price));
   const description =
@@ -37,6 +39,9 @@ export default async function ProductPage({ params, searchParams }: Params) {
   const vs = sellable(p);
   if (!vs.length) notFound();
   const settings = getSettings();
+  const lang = await getLang();
+  const t = makeT(lang);
+  const name = productName(lang, p.name, p.name_en);
   const sizes = [...new Set(vs.map((v) => v.size))].sort((a, b) => sizeRank(a) - sizeRank(b));
   const related = relatedProducts(p);
   const prices = vs.map((v) => v.price);
@@ -74,10 +79,10 @@ export default async function ProductPage({ params, searchParams }: Params) {
     <div className="container-x py-8">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <nav className="mb-4 text-xs text-muted" aria-label="breadcrumb">
-        <Link href="/">หน้าแรก</Link> / <Link href={`/products?category=${encodeURIComponent(p.category)}`}>{p.category}</Link> / <span>{p.name}</span>
+        <Link href="/">{t("หน้าแรก")}</Link> / <Link href={`/products?category=${encodeURIComponent(p.category)}`}>{t(p.category)}</Link> / <span>{name}</span>
       </nav>
       <ProductDetail
-        p={{ slug: p.slug, sku: p.sku, name: p.name, images: p.images, sizes, rating: p.rating, reviewCount: p.review_count, variants: vs.map(({ id, sku, color, size, price, compare_at, stock, image }) => ({ id, sku, color, size, price, compare_at, stock, image })) }}
+        p={{ slug: p.slug, sku: p.sku, name: p.name, nameEn: p.name_en, category: p.category, images: p.images, sizes, rating: p.rating, reviewCount: p.review_count, variants: vs.map(({ id, sku, color, size, price, compare_at, stock, image }) => ({ id, sku, color, size, price, compare_at, stock, image })) }}
         lineUrl={site.contact.lineUrl}
         lineQr={site.contact.lineQr}
         webOrder={getSettings().web_order_enabled === "1"}
@@ -86,31 +91,32 @@ export default async function ProductPage({ params, searchParams }: Params) {
 
       <section className="mt-12 grid gap-8 md:grid-cols-2 lg:gap-14">
         <div className="divide-y divide-line border-y border-line">
+          {lang === "en" && <p className="py-3 text-xs text-muted">{t("รายละเอียดด้านล่างจากทีม Mynds มีเฉพาะภาษาไทย สอบถามเป็นภาษาอังกฤษได้ทาง LINE {line}", { line: site.contact.lineId })}</p>}
           {details.map(([title, body]) => (
             <details key={title} className="group py-4" open={title === "รายละเอียดสินค้า"}>
               <summary className="flex cursor-pointer list-none items-center justify-between font-medium">
-                {title}
+                {t(title)}
                 <span className="transition group-open:rotate-45">+</span>
               </summary>
               <p className="mt-2 whitespace-pre-line text-sm leading-7 text-ink/80">
                 {body ??
                   (title === "รายละเอียดสินค้า"
-                    ? `${p.name} จากคอลเลกชัน ${p.collection ?? "Mynds"} เหมาะสำหรับ${GENDER_LABEL[p.gender] === "Unisex" ? "ทุกเพศ" : GENDER_LABEL[p.gender]} ออกแบบมาเพื่อใส่สบายในอากาศร้อนของเมืองไทย`
-                    : "ข้อมูลกำลังอัปเดต สอบถามเพิ่มเติมได้ทาง LINE " + site.contact.lineId)}
+                    ? t("{name} จากคอลเลกชัน {collection} เหมาะสำหรับ{who} ออกแบบมาเพื่อใส่สบายในอากาศร้อนของเมืองไทย", { name, collection: p.collection ?? "Mynds", who: t(GENDER_LABEL[p.gender] === "Unisex" ? "ทุกเพศ" : GENDER_LABEL[p.gender] ?? "") })
+                    : t("ข้อมูลกำลังอัปเดต สอบถามเพิ่มเติมได้ทาง LINE {line}", { line: site.contact.lineId }))}
               </p>
             </details>
           ))}
           <details className="group py-4">
             <summary className="flex cursor-pointer list-none items-center justify-between font-medium">
-              การจัดส่งและการเปลี่ยนสินค้า <span className="transition group-open:rotate-45">+</span>
+              {t("การจัดส่งและการเปลี่ยนสินค้า")} <span className="transition group-open:rotate-45">+</span>
             </summary>
             <p className="mt-2 text-sm leading-7 text-ink/80">
-              {settings.shipping_note} <Link href="/policies/returns" className="text-ice underline">อ่านนโยบายการเปลี่ยน/คืนสินค้า</Link>
+              {t(settings.shipping_note)} <Link href="/policies/returns" className="text-ice underline">{t("อ่านนโยบายการเปลี่ยน/คืนสินค้า")}</Link>
             </p>
           </details>
         </div>
         {p.size_chart_url && (
-          <Img src={p.size_chart_url} alt={`ตารางไซซ์ ${p.name}`} className="w-full rounded-lg border border-line" loading="lazy" />
+          <Img src={p.size_chart_url} alt={t("ตารางไซซ์ {name}", { name })} className="w-full rounded-lg border border-line" loading="lazy" />
         )}
       </section>
 
@@ -118,7 +124,7 @@ export default async function ProductPage({ params, searchParams }: Params) {
 
       {related.length > 0 && (
         <section className="mt-16">
-          <div className="sectionTitle"><h2>สินค้าที่คุณอาจชอบ</h2></div>
+          <div className="sectionTitle"><h2>{t("สินค้าที่คุณอาจชอบ")}</h2></div>
           <div className="grid4 items">
             {related.map((r) => <ProductCard key={r.slug} p={r} />)}
           </div>

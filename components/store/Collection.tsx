@@ -4,11 +4,13 @@ import Link from "next/link";
 import { useState } from "react";
 import type { ProductCard as Card } from "@/lib/products";
 import { ProductCard } from "@/components/ProductCard";
+import { useT } from "@/components/LangProvider";
 
 const GENDERS: [string, string][] = [["", "ทั้งหมด"], ["UNISEX", "ผู้ชาย"], ["WOMEN", "ผู้หญิง"]];
 
 /** "สินค้าของเรา" หน้าแรก: เลือกกลุ่ม ผู้ชาย/ผู้หญิง และประเภทสินค้าได้ทันทีโดยไม่โหลดหน้าใหม่ */
 export function Collection({ items, title = "สินค้าของเรา", limit }: { items: Card[]; title?: string; limit?: number }) {
+  const t = useT();
   const [gender, setGender] = useState("");
   const [type, setType] = useState("");
   const group = items.filter((p) => !gender || p.gender === gender);
@@ -21,23 +23,23 @@ export function Collection({ items, title = "สินค้าของเร�
   return (
     <section id="products" className="collection">
       <div className="sectionTitle">
-        <h2>{title}</h2>
-        <span>{matches.length} รายการ</span>
+        <h2>{t(title)}</h2>
+        <span>{t("{n} รายการ", { n: matches.length })}</span>
       </div>
       <div className="bar">
-        <div className="tags" aria-label="กลุ่มสินค้า">
+        <div className="tags" aria-label={t("กลุ่มสินค้า")}>
           {GENDERS.map(([g, label]) => (
             <button key={label} type="button" aria-pressed={gender === g} onClick={() => setGender(g)}>
-              {label}
+              {t(label)}
             </button>
           ))}
         </div>
         {types.length > 1 && (
-          <select aria-label="ประเภทสินค้า" value={current} onChange={(e) => setType(e.target.value)}>
-            <option value="">ทุกประเภท</option>
-            {types.map((t) => (
-              <option key={t} value={t}>
-                {t}
+          <select aria-label={t("ประเภทสินค้า")} value={current} onChange={(e) => setType(e.target.value)}>
+            <option value="">{t("ทุกประเภท")}</option>
+            {types.map((c) => (
+              <option key={c} value={c}>
+                {t(c)}
               </option>
             ))}
           </select>
@@ -51,7 +53,7 @@ export function Collection({ items, title = "สินค้าของเร�
       {limit != null && matches.length > limit && (
         <div className="mt-10 flex justify-center">
           <Link className="solid dark" href={`/products${more.size ? `?${more}` : ""}`}>
-            ดูสินค้าทั้งหมด ({matches.length})
+            {t("ดูสินค้าทั้งหมด")} ({matches.length})
           </Link>
         </div>
       )}

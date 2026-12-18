@@ -4,10 +4,12 @@ import Script from "next/script";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { CONSENT_KEY, getConsent, type Consent } from "./analytics";
+import { useT } from "./LangProvider";
 
 const PIXEL_ID = process.env.NEXT_PUBLIC_META_PIXEL_ID;
 
 export function Tracking({ gaId }: { gaId?: string | null }) {
+  const t = useT();
   const [consent, setConsent] = useState<Consent | null>(null);
   const [asked, setAsked] = useState(true);
 
@@ -44,12 +46,12 @@ export function Tracking({ gaId }: { gaId?: string | null }) {
         <div className="fixed inset-x-0 bottom-0 z-50 p-3 sm:p-4">
           <div className="card mx-auto flex max-w-3xl flex-col gap-3 p-4 shadow-lg sm:flex-row sm:items-center">
             <p className="flex-1 text-sm text-ink/80">
-              เราใช้คุกกี้เพื่อให้เว็บไซต์ทำงานได้ และ (เมื่อคุณยินยอม) เพื่อวิเคราะห์การใช้งานและปรับปรุงโฆษณา อ่าน{" "}
-              <Link href="/policies/cookies" className="underline">นโยบายคุกกี้</Link>
+              {t("เราใช้คุกกี้เพื่อให้เว็บไซต์ทำงานได้ และ (เมื่อคุณยินยอม) เพื่อวิเคราะห์การใช้งานและปรับปรุงโฆษณา อ่าน")}{" "}
+              <Link href="/policies/cookies" className="underline">{t("นโยบายคุกกี้")}</Link>
             </p>
             <div className="flex gap-2">
-              <button className="btn-outline" onClick={() => choose("necessary")}>เฉพาะที่จำเป็น</button>
-              <button className="btn-primary" onClick={() => choose("all")}>ยอมรับทั้งหมด</button>
+              <button className="btn-outline" onClick={() => choose("necessary")}>{t("เฉพาะที่จำเป็น")}</button>
+              <button className="btn-primary" onClick={() => choose("all")}>{t("ยอมรับทั้งหมด")}</button>
             </div>
           </div>
         </div>

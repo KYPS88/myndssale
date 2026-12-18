@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Icon } from "./Icon";
+import { useT } from "@/components/LangProvider";
 import { COMPARE_MAX } from "@/lib/compare";
 
 // รายการเปรียบเทียบสินค้า (สูงสุด 3 รุ่น) เก็บใน localStorage ของผู้ชม
@@ -63,6 +64,7 @@ export function useCompare() {
 export function CompareToggle({ item, children }: { item: CompareItem; children?: React.ReactNode }) {
   const c = useCompare();
   const marked = c.has(item.slug);
+  const t = useT();
   const full = !marked && c.items.length >= COMPARE_MAX;
   return (
     <div className="model-actions">
@@ -72,12 +74,12 @@ export function CompareToggle({ item, children }: { item: CompareItem; children?
         className="cmp-toggle"
         role="checkbox"
         aria-checked={marked}
-        aria-label={`เปรียบเทียบ ${item.name}`}
-        title={full ? "เลือกได้สูงสุด 3 รุ่น นำออกหนึ่งรุ่นก่อน" : undefined}
+        aria-label={t("เปรียบเทียบ {name}", { name: item.name })}
+        title={full ? t("เลือกได้สูงสุด 3 รุ่น นำออกหนึ่งรุ่นก่อน") : undefined}
         onClick={() => (marked ? c.drop(item.slug) : c.add(item))}
       >
         <span>{marked && <Icon name="check" size={14} />}</span>
-        {marked ? "เลือกแล้ว" : "เปรียบเทียบ"}
+        {marked ? t("เลือกแล้ว") : t("เปรียบเทียบ")}
       </button>
     </div>
   );
@@ -89,6 +91,7 @@ export function CompareTray() {
   const path = usePathname();
   const router = useRouter();
   const [folded, setFolded] = useState(false);
+  const t = useT();
   const count = c.items.length;
   const shown = count > 0 && path !== "/compare" && !path.startsWith("/admin");
 
@@ -111,19 +114,19 @@ export function CompareTray() {
   };
   const go = () => router.push(compareHref(c.items));
   return (
-    <aside aria-label="รายการเปรียบเทียบ" className={`cmp-tray${folded ? " is-folded" : ""}`}>
+    <aside aria-label={t("รายการเปรียบเทียบ")} className={`cmp-tray${folded ? " is-folded" : ""}`}>
       <div className="tray-nav">
         <button className="tray-title" aria-expanded={!folded} onClick={() => fold(!folded)}>
           <Icon name="right" size={18} />
-          เปรียบเทียบสินค้า ({count}/{COMPARE_MAX})
+          {t("เปรียบเทียบสินค้า")} ({count}/{COMPARE_MAX})
         </button>
         {folded ? (
           <button className="tray-link" onClick={go}>
-            {count === 1 ? "เพิ่มรุ่น" : "เปรียบเทียบ"}
+            {count === 1 ? t("เพิ่มรุ่น") : t("เปรียบเทียบ")}
           </button>
         ) : (
           <button className="tray-link" onClick={c.clear}>
-            ล้างทั้งหมด
+            {t("ล้างทั้งหมด")}
           </button>
         )}
       </div>
@@ -133,23 +136,23 @@ export function CompareTray() {
             const item = c.items[i];
             return item ? (
               <div key={item.slug} className="tray-model">
-                <Link className="tray-change" href={`/products/${item.slug}`} title="ดูสินค้า">
+                <Link className="tray-change" href={`/products/${item.slug}`} title={t("ดูสินค้า")}>
                   <span>{item.image ? <img src={item.image} alt="" /> : null}</span>
                   <strong>{item.name}</strong>
                 </Link>
-                <button className="tray-remove" aria-label={`นำ ${item.name} ออกจากการเปรียบเทียบ`} onClick={() => c.drop(item.slug)}>
+                <button className="tray-remove" aria-label={t("นำ {name} ออกจากการเปรียบเทียบ", { name: item.name })} onClick={() => c.drop(item.slug)}>
                   <Icon name="close" size={18} />
                 </button>
               </div>
             ) : (
-              <Link key={`slot${i}`} className="tray-add" href="/products" aria-label={`เพิ่มรุ่นที่ ${i + 1}`}>
+              <Link key={`slot${i}`} className="tray-add" href="/products" aria-label={t("เพิ่มรุ่นที่ {n}", { n: i + 1 })}>
                 <Icon name="plus" size={19} />
-                เพิ่มรุ่น
+                {t("เพิ่มรุ่น")}
               </Link>
             );
           })}
           <button className="solid tray-go" onClick={go} disabled={count < 2}>
-            {count === 1 ? "เลือกรุ่นที่สอง" : `เปรียบเทียบ (${count})`}
+            {count === 1 ? t("เลือกรุ่นที่สอง") : `${t("เปรียบเทียบ")} (${count})`}
           </button>
         </div>
       )}

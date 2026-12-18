@@ -4,10 +4,12 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { track } from "@/components/analytics";
 import { Icon } from "./Icon";
+import { useT } from "@/components/LangProvider";
 
 /** ช่องค้นหาในหน้า /search — พิมพ์แล้วผลลัพธ์อัปเดตเอง (หน่วง 300ms) */
 export function SearchLine({ initial }: { initial: string }) {
   const router = useRouter();
+  const t = useT();
   const [q, setQ] = useState(initial);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => {
@@ -28,12 +30,12 @@ export function SearchLine({ initial }: { initial: string }) {
         value={q}
         autoFocus
         onChange={(e) => setQ(e.target.value)}
-        placeholder="ค้นหาชื่อสินค้า ประเภท นวัตกรรม หรือรหัสสินค้า"
-        aria-label="ค้นหาชื่อสินค้าหรือนวัตกรรม"
+        placeholder={t("ค้นหาชื่อสินค้า ประเภท นวัตกรรม หรือรหัสสินค้า")}
+        aria-label={t("ค้นหาชื่อสินค้าหรือนวัตกรรม")}
         maxLength={100}
       />
-      <button type="button" aria-label="ปิดการค้นหา" onClick={() => router.push("/")}>
-        ปิด
+      <button type="button" aria-label={t("ปิดการค้นหา")} onClick={() => router.push("/")}>
+        {t("ปิด")}
       </button>
     </form>
   );

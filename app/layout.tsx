@@ -13,6 +13,8 @@ import { CartDrawer } from "@/components/CartDrawer";
 import { Tracking } from "@/components/Tracking";
 import { SiteTracker } from "@/components/SiteTracker";
 import { normalizeGaId } from "@/lib/ga";
+import { getLang } from "@/lib/lang-server";
+import { LangProvider } from "@/components/LangProvider";
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -30,11 +32,12 @@ export const viewport: Viewport = { themeColor: "#ffffff", width: "device-width"
 
 export const dynamic = "force-dynamic";
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const settings = getSettings();
+  const lang = await getLang();
   const webOrder = settings.web_order_enabled === "1";
   return (
-    <html lang="th">
+    <html lang={lang}>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
@@ -44,9 +47,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body className="min-h-screen font-sans">
+        <LangProvider lang={lang}>
         <CartProvider>
           <QuickViewProvider webOrder={webOrder} lineUrl={site.contact.lineUrl}>
-            <StoreHeader menu={getStoreMenu()} webOrder={webOrder} lineUrl={site.contact.lineUrl} />
+            <StoreHeader menu={getStoreMenu(lang)} webOrder={webOrder} lineUrl={site.contact.lineUrl} />
             <main>{children}</main>
             <Footer />
             <CompareTray />
@@ -55,6 +59,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </CartProvider>
         <Tracking gaId={normalizeGaId(settings.ga_id) ?? normalizeGaId(process.env.NEXT_PUBLIC_GA_ID)} />
         <SiteTracker />
+        </LangProvider>
       </body>
     </html>
   );

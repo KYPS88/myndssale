@@ -2,9 +2,11 @@ import Link from "next/link";
 import { INNOVATIONS } from "@/lib/innovations";
 import { Icon } from "./Icon";
 import { Weave } from "./Weave";
+import { getT } from "@/lib/lang-server";
 
 /** ไทล์นวัตกรรม 4 แบบ (ลายผ้า + ไอคอน) */
-export function Fabrics() {
+export async function Fabrics() {
+  const t = await getT();
   return (
     <div className="grid4">
       {INNOVATIONS.map((item, index) => (
@@ -16,7 +18,7 @@ export function Fabrics() {
           </span>
           <div>
             <strong>{item.tech}</strong>
-            <small>{item.short}</small>
+            <small>{t(item.short)}</small>
           </div>
         </Link>
       ))}

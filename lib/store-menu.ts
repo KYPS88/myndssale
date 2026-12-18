@@ -1,6 +1,7 @@
 // ข้อมูลเมนูหัวเว็บ (mega menu) ตามโครง Figma — คำนวณจากสินค้าจริงในฐานข้อมูล
 import { getAllProducts, sellable, toCard, type ProductCard } from "./products.ts";
 import { INNOVATIONS } from "./innovations.ts";
+import { makeT, productName, type Lang } from "./i18n.ts";
 
 export type MenuLink = { label: string; href: string };
 export type MenuBase = {
@@ -50,13 +51,14 @@ export function saleLimitsOf(cards: ProductCard[]): number[] {
   return [max, ...steps].slice(0, 4);
 }
 
-export function getStoreMenu(): StoreMenu {
+export function getStoreMenu(lang: Lang = "th"): StoreMenu {
+  const t = makeT(lang);
   const products = getAllProducts().filter((p) => sellable(p).length > 0);
   const cards = products.map(toCard);
   const defs = [
-    { key: "shop" as const, label: "สินค้าทั้งหมด", allLabel: "สินค้าทั้งหมด", gender: null },
-    { key: "men" as const, label: "ผู้ชาย", allLabel: "สินค้าผู้ชายทั้งหมด", gender: "UNISEX" },
-    { key: "women" as const, label: "ผู้หญิง", allLabel: "สินค้าผู้หญิงทั้งหมด", gender: "WOMEN" },
+    { key: "shop" as const, label: t("สินค้าทั้งหมด"), allLabel: t("สินค้าทั้งหมด"), gender: null },
+    { key: "men" as const, label: t("ผู้ชาย"), allLabel: t("สินค้าผู้ชายทั้งหมด"), gender: "UNISEX" },
+    { key: "women" as const, label: t("ผู้หญิง"), allLabel: t("สินค้าผู้หญิงทั้งหมด"), gender: "WOMEN" },
   ];
   const bases = defs.map((d): MenuBase => {
     const mine = cards.filter((c) => !d.gender || c.gender === d.gender);
@@ -70,16 +72,16 @@ export function getStoreMenu(): StoreMenu {
       newHref: withGender("/products", d.gender, { sort: "newest" }),
       popularHref: withGender("/products", d.gender, { sort: "popular" }),
       ratedHref: mine.some((c) => c.reviewCount > 0) ? withGender("/products", d.gender, { sort: "rating" }) : null,
-      categories: top(mine.map((c) => c.category), 6).map((c) => ({ label: c, href: withGender("/products", d.gender, { category: c }) })),
+      categories: top(mine.map((c) => c.category), 6).map((c) => ({ label: t(c), href: withGender("/products", d.gender, { category: c }) })),
       collections: top(mine.map((c) => c.collection).filter((c): c is string => !!c), 5).map((c) => ({
         label: c,
         href: withGender("/products", d.gender, { collection: c }),
       })),
       budgets: [
-        { label: `ต่ำกว่า ฿${BUDGET_SPLIT}`, href: withGender("/products", d.gender, { max: String(BUDGET_SPLIT - 1) }) },
-        { label: `฿${BUDGET_SPLIT} ขึ้นไป`, href: withGender("/products", d.gender, { min: String(BUDGET_SPLIT) }) },
+        { label: t("ต่ำกว่า ฿{n}", { n: BUDGET_SPLIT }), href: withGender("/products", d.gender, { max: String(BUDGET_SPLIT - 1) }) },
+        { label: t("฿{n} ขึ้นไป", { n: BUDGET_SPLIT }), href: withGender("/products", d.gender, { min: String(BUDGET_SPLIT) }) },
       ],
-      picks: ranked.slice(0, 2).map((c) => ({ label: c.name, href: `/products/${c.slug}` })),
+      picks: ranked.slice(0, 2).map((c) => ({ label: productName(lang, c.name, c.nameEn), href: `/products/${c.slug}` })),
       innovations: INNOVATIONS.map((i) => ({ slug: i.slug, icon: i.icon, label: i.tech, href: withGender(`/innovations/${i.slug}`, d.gender) })),
       spotlight: newest.slice(0, 2).map((c) => c.image!),
     };
